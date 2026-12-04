@@ -75,6 +75,14 @@
     text-transform:uppercase;color:var(--terra);
   }
   .squiggle{display:block;width:100%;height:12px;margin-top:14px;color:var(--dots);}
+  /* Seletor de idioma (um de cada vez) */
+  .langs{display:flex;justify-content:center;gap:6px;margin:12px 0 0;}
+  .langs button{
+    border:1px solid var(--dots);background:transparent;color:var(--brown);border-radius:999px;
+    padding:4px 10px;font-size:.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  }
+  .langs button.on{background:var(--brown);border-color:var(--brown);color:var(--paper);}
+  .opt{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);}
   .open-status{
     display:inline-flex;align-items:center;gap:7px;margin:12px 0 0;padding:5px 12px;border-radius:999px;
     font-size:.8rem;font-weight:600;background:rgba(31,143,78,.12);color:#17703c;
@@ -336,7 +344,7 @@
 </head>
 <body>
   <div class="wrap" id="app">
-    <div class="state-msg">Carregando cardápio…</div>
+    <div class="state-msg" data-i18n="loading">Carregando cardápio…</div>
   </div>
 
   <div class="cartbar" id="cartbar" aria-live="polite">
@@ -344,7 +352,7 @@
       <div class="count" id="cart-count">0 itens</div>
       <div class="total" id="cart-total">R$ 0,00</div>
     </div>
-    <button id="open-sheet">Ver pedido</button>
+    <button id="open-sheet" data-i18n="see_order">Ver pedido</button>
   </div>
 
   <div class="overlay" id="overlay"></div>
@@ -354,55 +362,55 @@
     <div class="grab"></div>
     <div id="sheet-form">
       <div class="sheet-head">
-        <h3 id="sheet-title">Seu pedido</h3>
-        <button class="close" data-close aria-label="Fechar">×</button>
+        <h3 id="sheet-title" data-i18n="your_order">Seu pedido</h3>
+        <button class="close" data-close data-i18n-aria="close" aria-label="Fechar">×</button>
       </div>
       <div id="sheet-items"></div>
-      <div class="sheet-total"><span>Total</span><b id="sheet-total">R$ 0,00</b></div>
+      <div class="sheet-total"><span data-i18n="total">Total</span><b id="sheet-total">R$ 0,00</b></div>
 
       <div class="field" id="f-name">
-        <label for="c-name">Seu nome</label>
-        <input id="c-name" autocomplete="name" maxlength="80" placeholder="Como te chamamos?">
+        <label for="c-name" data-i18n="your_name">Seu nome</label>
+        <input id="c-name" autocomplete="name" maxlength="80" data-i18n-ph="name_ph" placeholder="Como te chamamos?">
       </div>
       <div class="field" id="f-phone">
         <label for="c-phone">WhatsApp</label>
         <input id="c-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(84) 99999-9999">
       </div>
       <div class="field" id="f-kind">
-        <span class="label">Como prefere?</span>
+        <span class="label" data-i18n="how">Como prefere?</span>
         <div class="seg" role="radiogroup">
-          <button type="button" data-kind="delivery" role="radio" aria-checked="false">🛵 Entrega</button>
-          <button type="button" data-kind="pickup" role="radio" aria-checked="false">🏖️ Retirada</button>
+          <button type="button" data-kind="delivery" role="radio" aria-checked="false" data-i18n="delivery">🛵 Entrega</button>
+          <button type="button" data-kind="pickup" role="radio" aria-checked="false" data-i18n="pickup">🏖️ Retirada</button>
         </div>
-        <p class="hint" id="kind-hint" hidden>Entregamos só aqui na Praia de Barra do Rio.</p>
+        <p class="hint" id="kind-hint" hidden data-i18n="delivery_hint">Entregamos só aqui na Praia de Barra do Rio.</p>
       </div>
       <div class="field" id="f-where" hidden>
-        <label for="c-where">Onde entregar? <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(opcional)</span></label>
-        <input id="c-where" maxlength="200" autocomplete="off" placeholder="Ex.: barraca 3, casa azul perto da igreja">
-        <p class="hint">Se não souber explicar, a gente te chama no WhatsApp pra combinar.</p>
+        <label for="c-where"><span data-i18n="where">Onde entregar?</span> <span class="opt" data-i18n="optional">(opcional)</span></label>
+        <input id="c-where" maxlength="200" autocomplete="off" data-i18n-ph="where_ph" placeholder="Ex.: barraca 3, casa azul perto da igreja">
+        <p class="hint" data-i18n="where_hint">Se não souber explicar, a gente te chama no WhatsApp pra combinar.</p>
       </div>
       <div class="field" id="f-pay">
-        <span class="label">Como vai pagar?</span>
+        <span class="label" data-i18n="pay">Como vai pagar?</span>
         <div class="seg">
-          <button type="button" data-pay="cash">Dinheiro</button>
+          <button type="button" data-pay="cash" data-i18n="cash">Dinheiro</button>
           <button type="button" data-pay="pix">Pix</button>
-          <button type="button" data-pay="credit">Crédito</button>
-          <button type="button" data-pay="debit">Débito</button>
+          <button type="button" data-pay="credit" data-i18n="credit">Crédito</button>
+          <button type="button" data-pay="debit" data-i18n="debit">Débito</button>
         </div>
-        <p class="hint" id="pix-hint" hidden>A gente te manda a chave Pix no WhatsApp.</p>
+        <p class="hint" id="pix-hint" hidden data-i18n="pix_hint">A gente te manda a chave Pix no WhatsApp.</p>
         <div id="f-change" hidden style="margin-top:10px">
-          <label for="c-change">Troco para quanto? <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(opcional)</span></label>
-          <input id="c-change" inputmode="decimal" maxlength="10" placeholder="Ex.: 100">
+          <label for="c-change"><span data-i18n="change">Troco para quanto?</span> <span class="opt" data-i18n="optional">(opcional)</span></label>
+          <input id="c-change" inputmode="decimal" maxlength="10" data-i18n-ph="change_ph" placeholder="Ex.: 100">
         </div>
       </div>
       <div class="field">
-        <label for="obs">Observações <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(opcional)</span></label>
-        <textarea id="obs" maxlength="500" placeholder="Sem cebola, bem passado…"></textarea>
+        <label for="obs"><span data-i18n="notes">Observações</span> <span class="opt" data-i18n="optional">(opcional)</span></label>
+        <textarea id="obs" maxlength="500" data-i18n-ph="notes_ph" placeholder="Sem cebola, bem passado…"></textarea>
       </div>
 
       <p class="form-error" id="form-error" hidden></p>
-      <button class="send" id="send-btn">Enviar pedido</button>
-      <p class="send-hint">O Recanto recebe na hora e seu WhatsApp abre com o pedido pronto pra enviar.</p>
+      <button class="send" id="send-btn" data-i18n="send">Enviar pedido</button>
+      <p class="send-hint" data-i18n="send_hint">O Recanto recebe na hora e seu WhatsApp abre com o pedido pronto pra enviar.</p>
     </div>
 
     <div id="sheet-done" class="done" hidden>
@@ -411,9 +419,9 @@
       <p id="done-text">Abrindo o WhatsApp do Recanto com seu pedido…</p>
       <a class="send whats" id="done-whats" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.900 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.3-6.2-3.5-8.4z"/></svg>
-        Confirmar no WhatsApp
+        <span data-i18n="confirm_wa">Confirmar no WhatsApp</span>
       </a>
-      <button class="link-btn" id="new-order">Fazer outro pedido</button>
+      <button class="link-btn" id="new-order" data-i18n="new_order">Fazer outro pedido</button>
     </div>
   </section>
 
@@ -422,7 +430,7 @@
     <div class="grab"></div>
     <div class="sheet-head">
       <h3 id="picker-title">Escolha</h3>
-      <button class="close" data-close aria-label="Fechar">×</button>
+      <button class="close" data-close data-i18n-aria="close" aria-label="Fechar">×</button>
     </div>
     <div class="opts" id="picker-opts"></div>
   </section>
@@ -454,6 +462,171 @@
   var deliveryOff = false;  // aviso do dia: hoje só retirada
   var payment = null;  // cash | pix | credit | debit (obrigatório)
   var sending = false;
+
+  // ── Idiomas ─────────────────────────────────────────────────────────
+  // Um idioma de cada vez (botões no topo). Os itens vêm traduzidos do
+  // cadastro (translations); o que não tiver tradução aparece em português.
+  // O pedido que chega no bar continua SEMPRE em português.
+  var LANGS = [['pt', '🇧🇷', 'PT'], ['en', '🇬🇧', 'EN'], ['fr', '🇫🇷', 'FR'], ['es', '🇪🇸', 'ES']];
+  var LANG_NAME_PT = { en: 'Inglês', fr: 'Francês', es: 'Espanhol' };
+  var I18N = {
+    pt: {
+      loading: 'Carregando cardápio…', see_order: 'Ver pedido', your_order: 'Seu pedido', close: 'Fechar', total: 'Total',
+      item: 'item', items: 'itens', your_name: 'Seu nome', name_ph: 'Como te chamamos?', how: 'Como prefere?',
+      delivery: '🛵 Entrega', pickup: '🏖️ Retirada', delivery_hint: 'Entregamos só aqui na Praia de Barra do Rio.',
+      where: 'Onde entregar?', optional: '(opcional)', where_ph: 'Ex.: barraca 3, casa azul perto da igreja',
+      where_hint: 'Se não souber explicar, a gente te chama no WhatsApp pra combinar.', pay: 'Como vai pagar?',
+      cash: 'Dinheiro', credit: 'Crédito', debit: 'Débito', pix_hint: 'A gente te manda a chave Pix no WhatsApp.',
+      change: 'Troco para quanto?', change_ph: 'Ex.: 100', notes: 'Observações', notes_ph: 'Sem cebola, bem passado…',
+      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'O Recanto recebe na hora e seu WhatsApp abre com o pedido pronto pra enviar.',
+      confirm_wa: 'Confirmar no WhatsApp', open_wa: 'Abrir WhatsApp', new_order: 'Fazer outro pedido', choose: 'Escolha',
+      remove_x: 'Tirar', add_x: 'Adicionar', choose_x: 'Escolher',
+      err_name: 'Informe seu nome.', err_phone: 'Informe seu WhatsApp com DDD.', err_kind: 'Escolha entrega ou retirada.', err_pay: 'Escolha como vai pagar.',
+      too_many: 'Muitos pedidos seguidos. Espera um pouquinho ou chama no WhatsApp.', cant_register: 'Não conseguimos registrar o pedido.',
+      only_wa: 'Enviar só pelo WhatsApp', order_received: 'Pedido #{n} recebido!', one_tap: 'Falta só um toque!',
+      opening_wa: 'Abrindo o WhatsApp do Recanto com seu pedido… Se não abrir, toque no botão abaixo.', seeing: 'Já estamos vendo seu pedido!',
+      kicker: 'Bar & Restaurante', today_notice: 'Aviso de hoje', no_delivery_today: '🏖️ Hoje sem entrega — só retirada aqui no bar.',
+      no_delivery_hint: 'Hoje não estamos fazendo entrega — só retirada aqui no bar.',
+      paused_b: 'Pedidos pelo site pausados agora.', paused: 'Monte seu pedido normalmente e finalize pelo WhatsApp.',
+      follow_ig: 'Siga no Instagram', half_title: 'Monte sua meio a meio', half_first: 'Primeira metade', half_second: 'Segunda metade',
+      half_hint: 'Vale o preço da metade mais cara', add: 'Adicionar',
+      f_delivery: 'Delivery', f_location: 'Localização', location: 'Praia de Barra do Rio – Centro', f_payment: 'Pagamento',
+      payment_val: 'dinheiro, cartão (débito/crédito) e Pix', f_orders: 'Pedidos', minors: 'Venda proibida para menores de 18 anos.',
+      closed: 'Fechado no momento', closed_open: 'Fechado agora · abrimos {when} às {h}', today: 'hoje', tomorrow: 'amanhã',
+      open_now: 'Aberto agora', open_until: 'Aberto agora · até {h}', closed_btn: 'Fechado agora', continue_wa: 'Continuar no WhatsApp',
+      via_wa: 'Seu pedido vai pelo WhatsApp do Recanto.', from_h: 'a partir das {h}', range: '{a} às {b}', and: ' e ', to: ' a ',
+      repeat_q: 'Pedir de novo?', repeat: 'Repetir', dismiss: 'Dispensar', and_more: ' e mais {n}', today_prices: '{v} com os preços de hoje',
+      missing_one: '{n} item não está disponível hoje', missing_many: '{n} itens não estão disponíveis hoje',
+      load_fail: 'Não conseguimos carregar o cardápio agora. Tente novamente em instantes.',
+      beer: { 'Long Neck': 'Long Neck', '600ml': '600ml', 'Litrão': 'Litrão' },
+      day_short: { seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb', dom: 'Dom' },
+      day_long: { seg: 'segunda', ter: 'terça', qua: 'quarta', qui: 'quinta', sex: 'sexta', sab: 'sábado', dom: 'domingo' }
+    },
+    en: {
+      loading: 'Loading menu…', see_order: 'View order', your_order: 'Your order', close: 'Close', total: 'Total',
+      item: 'item', items: 'items', your_name: 'Your name', name_ph: 'What should we call you?', how: 'How would you like it?',
+      delivery: '🛵 Delivery', pickup: '🏖️ Pick-up', delivery_hint: 'We only deliver here on Barra do Rio beach.',
+      where: 'Where should we deliver?', optional: '(optional)', where_ph: 'E.g.: beach tent 3, blue house near the church',
+      where_hint: "If it's hard to explain, we'll message you on WhatsApp.", pay: 'How will you pay?',
+      cash: 'Cash', credit: 'Credit card', debit: 'Debit card', pix_hint: "We'll send you our Pix key on WhatsApp.",
+      change: 'Change for how much?', change_ph: 'E.g.: 100', notes: 'Notes', notes_ph: 'No onions, well done…',
+      send: 'Send order', sending: 'Sending…', send_hint: 'Recanto gets your order right away and WhatsApp opens with it ready to send.',
+      confirm_wa: 'Confirm on WhatsApp', open_wa: 'Open WhatsApp', new_order: 'Place another order', choose: 'Choose',
+      remove_x: 'Remove', add_x: 'Add', choose_x: 'Choose',
+      err_name: 'Please enter your name.', err_phone: 'Please enter your WhatsApp number with area code.', err_kind: 'Choose delivery or pick-up.', err_pay: 'Choose how you will pay.',
+      too_many: 'Too many orders in a row. Please wait a moment or message us on WhatsApp.', cant_register: "We couldn't place your order.",
+      only_wa: 'Send via WhatsApp only', order_received: 'Order #{n} received!', one_tap: 'Just one more tap!',
+      opening_wa: "Opening Recanto's WhatsApp with your order… If it doesn't open, tap the button below.", seeing: "We've got your order!",
+      kicker: 'Bar & Restaurant', today_notice: "Today's notice", no_delivery_today: '🏖️ No delivery today — pick-up at the bar only.',
+      no_delivery_hint: 'No delivery today — pick-up at the bar only.',
+      paused_b: 'Online orders are paused right now.', paused: 'Build your order as usual and finish it on WhatsApp.',
+      follow_ig: 'Follow us on Instagram', half_title: 'Make it half & half', half_first: 'First half', half_second: 'Second half',
+      half_hint: 'Priced as the more expensive half', add: 'Add',
+      f_delivery: 'Delivery', f_location: 'Location', location: 'Barra do Rio Beach – Centro', f_payment: 'Payment',
+      payment_val: 'cash, card (debit/credit) and Pix', f_orders: 'Orders', minors: 'No alcohol sales to anyone under 18.',
+      closed: 'Closed right now', closed_open: 'Closed now · we open {when} at {h}', today: 'today', tomorrow: 'tomorrow',
+      open_now: 'Open now', open_until: 'Open now · until {h}', closed_btn: 'Closed now', continue_wa: 'Continue on WhatsApp',
+      via_wa: "Your order goes through Recanto's WhatsApp.", from_h: 'from {h}', range: '{a} to {b}', and: ' and ', to: ' to ',
+      repeat_q: 'Order again?', repeat: 'Repeat', dismiss: 'Dismiss', and_more: ' and {n} more', today_prices: "{v} at today's prices",
+      missing_one: "{n} item isn't available today", missing_many: "{n} items aren't available today",
+      load_fail: "We couldn't load the menu right now. Please try again in a moment.",
+      beer: { 'Long Neck': 'Long Neck', '600ml': '600 ml bottle', 'Litrão': '1 L bottle' },
+      day_short: { seg: 'Mon', ter: 'Tue', qua: 'Wed', qui: 'Thu', sex: 'Fri', sab: 'Sat', dom: 'Sun' },
+      day_long: { seg: 'Monday', ter: 'Tuesday', qua: 'Wednesday', qui: 'Thursday', sex: 'Friday', sab: 'Saturday', dom: 'Sunday' }
+    },
+    fr: {
+      loading: 'Chargement du menu…', see_order: 'Voir la commande', your_order: 'Votre commande', close: 'Fermer', total: 'Total',
+      item: 'article', items: 'articles', your_name: 'Votre prénom', name_ph: 'Comment vous appelez-vous ?', how: 'Comment préférez-vous ?',
+      delivery: '🛵 Livraison', pickup: '🏖️ À emporter', delivery_hint: 'Nous livrons seulement ici, sur la plage de Barra do Rio.',
+      where: 'Où livrer ?', optional: '(facultatif)', where_ph: 'Ex. : paillote 3, maison bleue près de l’église',
+      where_hint: 'Si c’est difficile à expliquer, on vous écrit sur WhatsApp.', pay: 'Comment allez-vous payer ?',
+      cash: 'Espèces', credit: 'Carte de crédit', debit: 'Carte de débit', pix_hint: 'On vous envoie la clé Pix sur WhatsApp.',
+      change: 'Monnaie sur combien ?', change_ph: 'Ex. : 100', notes: 'Remarques', notes_ph: 'Sans oignon, bien cuit…',
+      send: 'Envoyer la commande', sending: 'Envoi…', send_hint: 'Le Recanto reçoit votre commande tout de suite et WhatsApp s’ouvre avec le message prêt.',
+      confirm_wa: 'Confirmer sur WhatsApp', open_wa: 'Ouvrir WhatsApp', new_order: 'Passer une autre commande', choose: 'Choisissez',
+      remove_x: 'Retirer', add_x: 'Ajouter', choose_x: 'Choisir',
+      err_name: 'Indiquez votre prénom.', err_phone: 'Indiquez votre numéro WhatsApp avec l’indicatif.', err_kind: 'Choisissez livraison ou à emporter.', err_pay: 'Choisissez le moyen de paiement.',
+      too_many: 'Trop de commandes d’affilée. Patientez un peu ou écrivez-nous sur WhatsApp.', cant_register: 'Impossible d’enregistrer la commande.',
+      only_wa: 'Envoyer seulement par WhatsApp', order_received: 'Commande n° {n} reçue !', one_tap: 'Plus qu’un clic !',
+      opening_wa: 'Ouverture du WhatsApp du Recanto avec votre commande… Si rien ne s’ouvre, touchez le bouton ci-dessous.', seeing: 'Nous avons bien reçu votre commande !',
+      kicker: 'Bar & Restaurant', today_notice: 'Info du jour', no_delivery_today: '🏖️ Pas de livraison aujourd’hui — seulement à emporter au bar.',
+      no_delivery_hint: 'Pas de livraison aujourd’hui — seulement à emporter au bar.',
+      paused_b: 'Les commandes en ligne sont en pause.', paused: 'Composez votre commande et finalisez-la sur WhatsApp.',
+      follow_ig: 'Suivez-nous sur Instagram', half_title: 'Pizza moitié-moitié', half_first: 'Première moitié', half_second: 'Deuxième moitié',
+      half_hint: 'Au prix de la moitié la plus chère', add: 'Ajouter',
+      f_delivery: 'Livraison', f_location: 'Adresse', location: 'Plage de Barra do Rio – Centro', f_payment: 'Paiement',
+      payment_val: 'espèces, carte (débit/crédit) et Pix', f_orders: 'Commandes', minors: 'Vente d’alcool interdite aux moins de 18 ans.',
+      closed: 'Fermé en ce moment', closed_open: 'Fermé · ouverture {when} à {h}', today: 'aujourd’hui', tomorrow: 'demain',
+      open_now: 'Ouvert', open_until: 'Ouvert · jusqu’à {h}', closed_btn: 'Fermé', continue_wa: 'Continuer sur WhatsApp',
+      via_wa: 'Votre commande passe par le WhatsApp du Recanto.', from_h: 'à partir de {h}', range: '{a} à {b}', and: ' et ', to: ' au ',
+      repeat_q: 'Recommander ?', repeat: 'Recommander', dismiss: 'Ignorer', and_more: ' et {n} de plus', today_prices: '{v} aux prix du jour',
+      missing_one: '{n} article n’est pas disponible aujourd’hui', missing_many: '{n} articles ne sont pas disponibles aujourd’hui',
+      load_fail: 'Impossible de charger le menu pour le moment. Réessayez dans un instant.',
+      beer: { 'Long Neck': 'Long Neck', '600ml': 'Bouteille 600 ml', 'Litrão': 'Bouteille 1 L' },
+      day_short: { seg: 'Lun', ter: 'Mar', qua: 'Mer', qui: 'Jeu', sex: 'Ven', sab: 'Sam', dom: 'Dim' },
+      day_long: { seg: 'lundi', ter: 'mardi', qua: 'mercredi', qui: 'jeudi', sex: 'vendredi', sab: 'samedi', dom: 'dimanche' }
+    },
+    es: {
+      loading: 'Cargando el menú…', see_order: 'Ver pedido', your_order: 'Tu pedido', close: 'Cerrar', total: 'Total',
+      item: 'producto', items: 'productos', your_name: 'Tu nombre', name_ph: '¿Cómo te llamas?', how: '¿Cómo lo prefieres?',
+      delivery: '🛵 Entrega', pickup: '🏖️ Para llevar', delivery_hint: 'Solo entregamos aquí en la playa de Barra do Rio.',
+      where: '¿Dónde entregamos?', optional: '(opcional)', where_ph: 'Ej.: carpa 3, casa azul cerca de la iglesia',
+      where_hint: 'Si es difícil de explicar, te escribimos por WhatsApp.', pay: '¿Cómo vas a pagar?',
+      cash: 'Efectivo', credit: 'Tarjeta de crédito', debit: 'Tarjeta de débito', pix_hint: 'Te mandamos la clave Pix por WhatsApp.',
+      change: '¿Cambio para cuánto?', change_ph: 'Ej.: 100', notes: 'Observaciones', notes_ph: 'Sin cebolla, bien cocido…',
+      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'El Recanto recibe tu pedido al instante y WhatsApp se abre con el mensaje listo.',
+      confirm_wa: 'Confirmar por WhatsApp', open_wa: 'Abrir WhatsApp', new_order: 'Hacer otro pedido', choose: 'Elige',
+      remove_x: 'Quitar', add_x: 'Agregar', choose_x: 'Elegir',
+      err_name: 'Escribe tu nombre.', err_phone: 'Escribe tu WhatsApp con código de área.', err_kind: 'Elige entrega o para llevar.', err_pay: 'Elige cómo vas a pagar.',
+      too_many: 'Demasiados pedidos seguidos. Espera un poco o escríbenos por WhatsApp.', cant_register: 'No pudimos registrar el pedido.',
+      only_wa: 'Enviar solo por WhatsApp', order_received: '¡Pedido #{n} recibido!', one_tap: '¡Solo falta un toque!',
+      opening_wa: 'Abriendo el WhatsApp del Recanto con tu pedido… Si no se abre, toca el botón de abajo.', seeing: '¡Ya recibimos tu pedido!',
+      kicker: 'Bar & Restaurante', today_notice: 'Aviso de hoy', no_delivery_today: '🏖️ Hoy no hay entrega — solo para llevar en el bar.',
+      no_delivery_hint: 'Hoy no hay entrega — solo para llevar en el bar.',
+      paused_b: 'Los pedidos por la web están en pausa.', paused: 'Arma tu pedido normalmente y termínalo por WhatsApp.',
+      follow_ig: 'Síguenos en Instagram', half_title: 'Arma tu pizza mitad y mitad', half_first: 'Primera mitad', half_second: 'Segunda mitad',
+      half_hint: 'Se cobra la mitad más cara', add: 'Agregar',
+      f_delivery: 'Delivery', f_location: 'Ubicación', location: 'Playa de Barra do Rio – Centro', f_payment: 'Pago',
+      payment_val: 'efectivo, tarjeta (débito/crédito) y Pix', f_orders: 'Pedidos', minors: 'Prohibida la venta de alcohol a menores de 18 años.',
+      closed: 'Cerrado en este momento', closed_open: 'Cerrado ahora · abrimos {when} a las {h}', today: 'hoy', tomorrow: 'mañana',
+      open_now: 'Abierto ahora', open_until: 'Abierto ahora · hasta las {h}', closed_btn: 'Cerrado ahora', continue_wa: 'Continuar por WhatsApp',
+      via_wa: 'Tu pedido va por el WhatsApp del Recanto.', from_h: 'desde las {h}', range: '{a} a {b}', and: ' y ', to: ' a ',
+      repeat_q: '¿Pedir de nuevo?', repeat: 'Repetir', dismiss: 'Descartar', and_more: ' y {n} más', today_prices: '{v} con los precios de hoy',
+      missing_one: '{n} producto no está disponible hoy', missing_many: '{n} productos no están disponibles hoy',
+      load_fail: 'No pudimos cargar el menú ahora. Inténtalo de nuevo en un momento.',
+      beer: { 'Long Neck': 'Long Neck', '600ml': 'Botella 600 ml', 'Litrão': 'Botella 1 L' },
+      day_short: { seg: 'Lun', ter: 'Mar', qua: 'Mié', qui: 'Jue', sex: 'Vie', sab: 'Sáb', dom: 'Dom' },
+      day_long: { seg: 'lunes', ter: 'martes', qua: 'miércoles', qui: 'jueves', sex: 'viernes', sab: 'sábado', dom: 'domingo' }
+    }
+  };
+  var LANG = (function () {
+    var saved = recall('lang');
+    if (saved && I18N[saved]) return saved;
+    var nav = String(navigator.language || 'pt').slice(0, 2).toLowerCase();
+    return I18N[nav] ? nav : 'pt';
+  })();
+  function t(key, vars) {
+    var s = (I18N[LANG] && I18N[LANG][key] != null) ? I18N[LANG][key] : I18N.pt[key];
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', vars[k]); });
+    return s;
+  }
+  // Nome/descrição/opções do cadastro no idioma escolhido (sem tradução = português)
+  function trOf(o) { return LANG !== 'pt' && o && o.translations ? o.translations[LANG] : null; }
+  function trName(o) { var x = trOf(o); return (x && x.name) || o.name; }
+  function trDesc(o) { var x = trOf(o); return (x && x.description) || o.description; }
+  function trComps(o) {
+    var x = trOf(o), c = o.complementos || [];
+    return x && x.complementos && x.complementos.length === c.length ? x.complementos : c;
+  }
+  // Pizza: com tradução usa ela ("Shrimp"); sem, tira o "Pizza " do nome
+  function pizzaLabel(o) { var x = trOf(o); return (x && x.name) || shortPizza(o.name); }
+  // Textos fixos do HTML (formulário do pedido etc.)
+  function applyStatic() {
+    document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : LANG;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+  }
 
   // ── Ícones (traço fino, no estilo do impresso) ─────────────────────
   var ICON = {
@@ -556,19 +729,19 @@
   }
 
   function renderCartBar() {
-    var t = totals();
-    document.getElementById('cart-count').textContent = t.count + (t.count === 1 ? ' item' : ' itens');
-    document.getElementById('cart-total').textContent = money(t.total);
-    document.getElementById('cartbar').classList.toggle('show', t.count > 0);
-    if (t.count === 0 && isOpen(sheet) && !document.getElementById('sheet-form').hidden) closeAll();
+    var tt = totals();
+    document.getElementById('cart-count').textContent = tt.count + ' ' + (tt.count === 1 ? t('item') : t('items'));
+    document.getElementById('cart-total').textContent = money(tt.total);
+    document.getElementById('cartbar').classList.toggle('show', tt.count > 0);
+    if (tt.count === 0 && isOpen(sheet) && !document.getElementById('sheet-form').hidden) closeAll();
   }
 
   function stepperHtml(key, label) {
     var qty = cart[key] || 0;
     return '<div class="stepper">' +
-      '<button class="minus" data-qty="' + key + '" data-delta="-1" aria-label="Tirar ' + esc(label) + '">−</button>' +
+      '<button class="minus" data-qty="' + key + '" data-delta="-1" aria-label="' + t('remove_x') + ' ' + esc(label) + '">−</button>' +
       '<span class="n">' + qty + '</span>' +
-      '<button class="plus" data-qty="' + key + '" data-delta="1" aria-label="Adicionar ' + esc(label) + '">+</button>' +
+      '<button class="plus" data-qty="' + key + '" data-delta="1" aria-label="' + t('add_x') + ' ' + esc(label) + '">+</button>' +
       '</div>';
   }
 
@@ -577,7 +750,7 @@
     var qty = cart[key] || 0;
     var icon = LEADER_ICONS[leaderIdx++ % LEADER_ICONS.length];
     var action = pick
-      ? '<div class="stepper"><button class="plus" data-pick="' + key + '" aria-label="Escolher ' + esc(label) + '">+</button></div>'
+      ? '<div class="stepper"><button class="plus" data-pick="' + key + '" aria-label="' + t('choose_x') + ' ' + esc(label) + '">+</button></div>'
       : stepperHtml(key, label);
     return '<div class="row' + (qty > 0 ? ' has-qty' : '') + '" id="row-' + key + '">' +
       '<div class="row-main"><div class="line">' +
@@ -629,7 +802,7 @@
     pickingKey = key;
     var r = registry[key];
     document.getElementById('picker-title').textContent = r.label;
-    document.getElementById('picker-opts').innerHTML = r.complementos.map(function (c, i) {
+    document.getElementById('picker-opts').innerHTML = r.compLabels.map(function (c, i) {
       return '<button data-opt="' + i + '">' + esc(c) + '</button>';
     }).join('');
     openSheetEl(picker);
@@ -642,11 +815,12 @@
   // Cria (se preciso) a linha "Churrasco · Coração" e devolve a chave dela
   function ensureVariant(baseKey, i) {
     var base = registry[baseKey];
-    var comp = base.complementos[i];
+    var comp = base.complementos[i];          // em português: vai pro pedido
+    var compLabel = base.compLabels[i];       // no idioma da página
     var key = baseKey + '-c' + i;
     if (!registry[key]) {
       registry[key] = {
-        name: base.name + ' - ' + comp, label: base.label + ' · ' + comp, price: base.price,
+        name: base.name + ' - ' + comp, label: base.label + ' · ' + compLabel, price: base.price,
         category: base.category, dynamic: true,
         line: { menu_item_id: base.line.menu_item_id, complemento: comp }
       };
@@ -675,6 +849,8 @@
     var lines = [];
     lines.push(number ? '*Pedido #' + number + '* - cardápio digital' : 'Olá! Vim pelo cardápio digital e queria fazer esse pedido:');
     lines.push('Nome: ' + name);
+    // Cliente estrangeiro: avisa o bar em que idioma responder
+    if (LANG !== 'pt') lines.push('Idioma do cliente: ' + LANG_NAME_PT[LANG]);
     // Sem emoji: o WhatsApp Desktop estraga emoji vindo de link wa.me (vira "�")
     lines.push(kind === 'delivery' ? 'Entrega aqui na praia' : 'Vou retirar');
     var where = kind === 'delivery' ? document.getElementById('c-where').value.trim() : '';
@@ -713,13 +889,14 @@
 
   function submit() {
     if (sending) return;
+    // (mensagens de erro no idioma da página; o pedido continua em português)
     if (!isOpenNow()) { showError(closedText() + '.'); updateOpenState(); return; }
     var name = document.getElementById('c-name').value.replace(/\s+/g, ' ').trim();
     var phone = phoneDigits(document.getElementById('c-phone').value);
     var badName = name.length < 2, badPhone = phone.length < 10 || phone.length > 13, badKind = !fulfillment, badPay = !payment;
     setInvalid('f-name', badName); setInvalid('f-phone', badPhone); setInvalid('f-kind', badKind); setInvalid('f-pay', badPay);
     if (badName || badPhone || badKind || badPay) {
-      showError(badName ? 'Informe seu nome.' : badPhone ? 'Informe seu WhatsApp com DDD.' : badKind ? 'Escolha entrega ou retirada.' : 'Escolha como vai pagar.');
+      showError(badName ? t('err_name') : badPhone ? t('err_phone') : badKind ? t('err_kind') : t('err_pay'));
       return;
     }
     showError(null);
@@ -731,7 +908,7 @@
     if (!LIVE) { done(null, name); return; }
 
     var btn = document.getElementById('send-btn');
-    sending = true; btn.disabled = true; btn.textContent = 'Enviando…';
+    sending = true; btn.disabled = true; btn.textContent = t('sending');
 
     var body = {
       customer_name: name,
@@ -757,38 +934,36 @@
         if (!res.ok) {
           var d = res.body && res.body.detail;
           var msg = typeof d === 'string' ? d
-            : res.status === 429 ? 'Muitos pedidos seguidos. Espera um pouquinho ou chama no WhatsApp.'
-            : 'Não conseguimos registrar o pedido.';
+            : res.status === 429 ? t('too_many')
+            : t('cant_register');
           throw new Error(msg);
         }
         done(res.body.number, name);
       })
       .catch(function (err) {
         // Sem conexão / erro do servidor: o WhatsApp continua funcionando sozinho
-        showError((err && err.message ? err.message : 'Não conseguimos registrar o pedido.') + ' ');
+        showError((err && err.message ? err.message : t('cant_register')) + ' ');
         var el = document.getElementById('form-error');
         if (DATA.whatsapp) {
           var a = document.createElement('a');
           a.href = whatsUrl(buildWhatsAppMessage(null, name, fulfillment));
           a.target = '_blank'; a.rel = 'noopener';
-          a.textContent = 'Enviar só pelo WhatsApp';
+          a.textContent = t('only_wa');
           a.style.color = 'var(--whats)'; a.style.fontWeight = '700';
           el.appendChild(a);
         }
       })
       .then(function () {
-        sending = false; btn.disabled = false; btn.textContent = 'Enviar pedido';
+        sending = false; btn.disabled = false; btn.textContent = t('send');
       });
   }
 
   function done(number, name) {
     var url = DATA.whatsapp ? whatsUrl(buildWhatsAppMessage(number, name, fulfillment)) : null;
     document.getElementById('done-title').textContent =
-      number ? 'Pedido #' + number + ' recebido!' : 'Falta só um toque!';
-    document.getElementById('done-text').textContent = url
-      ? 'Abrindo o WhatsApp do Recanto com seu pedido… Se não abrir, toque no botão abaixo.'
-      : 'Já estamos vendo seu pedido!';
-    document.getElementById('done-whats').lastChild.textContent = ' Abrir WhatsApp';
+      number ? t('order_received', { n: number }) : t('one_tap');
+    document.getElementById('done-text').textContent = url ? t('opening_wa') : t('seeing');
+    document.getElementById('done-whats').querySelector('[data-i18n]').textContent = t('open_wa');
     var wa = document.getElementById('done-whats');
     if (url) { wa.href = url; wa.hidden = false; } else { wa.hidden = true; }
     document.getElementById('sheet-form').hidden = true;
@@ -843,7 +1018,7 @@
     pick.classList.add('on');
     pick.setAttribute('aria-checked', 'true');
     document.getElementById('kind-hint').hidden = false;
-    document.getElementById('kind-hint').textContent = 'Hoje não estamos fazendo entrega — só retirada aqui no bar.';
+    document.getElementById('kind-hint').textContent = t('no_delivery_hint');
     document.getElementById('f-where').hidden = true;
   }
 
@@ -860,19 +1035,22 @@
 
     html += '<header class="hero"><span class="moon"></span><span class="sun"></span>';
     html += '<h1 class="brand"><span class="w">Recanto</span><img src="' + LOGO + '" alt="Recanto da Barra"><span class="w">Da Barra</span></h1>';
-    html += '<p class="kicker">Bar &amp; Restaurante</p>';
+    html += '<p class="kicker">' + esc(t('kicker')) + '</p>';
+    html += '<div class="langs" role="group" aria-label="Idioma / Language">' + LANGS.map(function (l) {
+      return '<button type="button" data-lang="' + l[0] + '"' + (l[0] === LANG ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') +
+        '><span aria-hidden="true">' + l[1] + '</span>' + l[2] + '</button>';
+    }).join('') + '</div>';
     html += '<p class="open-status" id="open-status" hidden></p>';
     if (noticeText(data) || !deliveryAvailable(data)) {
-      html += '<div class="day-notice" role="status"><small>Aviso de hoje</small>';
+      html += '<div class="day-notice" role="status"><small>' + esc(t('today_notice')) + '</small>';
       if (noticeText(data)) html += '<p>' + esc(noticeText(data)) + '</p>';
-      if (!deliveryAvailable(data)) html += '<p>🏖️ Hoje sem entrega — só retirada aqui no bar.</p>';
+      if (!deliveryAvailable(data)) html += '<p>' + esc(t('no_delivery_today')) + '</p>';
       html += '</div>';
     }
-    if (data.orders_paused) html += '<p class="paused-note"><b>Pedidos pelo site pausados agora.</b> ' +
-      'Monte seu pedido normalmente e finalize pelo WhatsApp.</p>';
+    if (data.orders_paused) html += '<p class="paused-note"><b>' + esc(t('paused_b')) + '</b> ' + esc(t('paused')) + '</p>';
     html += '<p class="social"><a class="ig" href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener">' +
       '<span class="ig-badge">' + IG_ICON + '</span>' +
-      '<span><small>Siga no Instagram</small>@' + INSTAGRAM + '</span></a></p>';
+      '<span><small>' + esc(t('follow_ig')) + '</small>@' + INSTAGRAM + '</span></a></p>';
     html += '<div id="repeat"></div>';
     html += '<svg class="squiggle" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">' +
       '<path d="M0 7 C 40 3, 80 10, 130 6 S 230 3, 280 7 S 360 9, 400 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
@@ -880,7 +1058,7 @@
 
     html += '<nav class="tabs"><div class="tabs-scroll" id="tabs-scroll">';
     data.categories.forEach(function (cat, ci) {
-      html += '<button class="tab" data-target="cat-' + ci + '">' + esc(cat.name) + '</button>';
+      html += '<button class="tab" data-target="cat-' + ci + '">' + esc(trName(cat)) + '</button>';
     });
     html += '</div></nav>';
 
@@ -891,31 +1069,32 @@
 
       // Rótulo = nome como aparece no impresso; name = nome do cadastro (vai pro pedido)
       var items = cat.items.map(function (item, ii) {
-        var label = item.name, group = null;
-        if (pizza) label = shortPizza(item.name);
+        // Cerveja: marca é marca (o grupo de tamanho é que se traduz)
+        var label = trName(item), group = null;
+        if (pizza) label = pizzaLabel(item);
         if (beer) { var g = beerGroup(item.name); label = g.label; group = g.group; }
         var key = 'i' + ci + '-' + ii;
         registry[key] = {
           name: item.name, label: label, price: item.price, category: cat.name,
-          complementos: item.complementos || [],
+          complementos: item.complementos || [], compLabels: trComps(item),
           line: { menu_item_id: item.id }
         };
-        return { key: key, ii: ii, label: label, group: group, desc: item.description, price: item.price,
+        return { key: key, ii: ii, label: label, group: group, desc: trDesc(item), price: item.price,
                  pick: (item.complementos || []).length > 0 };
       });
 
       html += '<section class="cat" id="cat-' + ci + '">';
-      html += '<div class="cat-head"><h2>' + svg(categoryIcon(cat.name)) + esc(cat.name) + '</h2></div>';
-      if (cat.description) html += '<p class="cat-desc">' + esc(cat.description) + '</p>';
+      html += '<div class="cat-head"><h2>' + svg(categoryIcon(cat.name)) + esc(trName(cat)) + '</h2></div>';
+      if (trDesc(cat)) html += '<p class="cat-desc">' + esc(trDesc(cat)) + '</p>';
 
       if (pizza && items.length > 1) {
         var byPrice = items.slice().sort(function (a, b) { return a.price - b.price; });
         html += '<div class="combo">';
-        html += '<div class="combo-title">Monte sua meio a meio</div>';
+        html += '<div class="combo-title">' + esc(t('half_title')) + '</div>';
         html += '<div class="combo-selects">';
         ['a', 'b'].forEach(function (half, hi) {
           if (hi) html += '<span class="combo-plus">+</span>';
-          html += '<select class="combo-select" data-ci="' + ci + '" data-half="' + half + '" aria-label="' + (hi ? 'Segunda' : 'Primeira') + ' metade">';
+          html += '<select class="combo-select" data-ci="' + ci + '" data-half="' + half + '" aria-label="' + esc(hi ? t('half_second') : t('half_first')) + '">';
           byPrice.forEach(function (it, pi) {
             html += '<option value="' + it.ii + '"' + (pi === hi ? ' selected' : '') + '>' + esc(it.label) + '</option>';
           });
@@ -924,8 +1103,8 @@
         html += '</div>';
         html += '<div class="combo-footer"><div>' +
           '<div class="combo-price" id="combo-price-' + ci + '">' + money(Math.max(byPrice[0].price, byPrice[1].price)) + '</div>' +
-          '<div class="combo-hint">Vale o preço da metade mais cara</div></div>' +
-          '<button class="combo-add" data-combo-add="' + ci + '">Adicionar</button></div>';
+          '<div class="combo-hint">' + esc(t('half_hint')) + '</div></div>' +
+          '<button class="combo-add" data-combo-add="' + ci + '">' + esc(t('add')) + '</button></div>';
         html += '<div class="combo-list" id="combo-list-' + ci + '"></div>';
         html += '</div>';
         items = byPrice;
@@ -941,7 +1120,7 @@
           var inGroup = items.filter(function (it) { return it.group === g; })
             .sort(function (a, b) { return a.price - b.price; });
           if (!inGroup.length) return;
-          if (g) html += '<div class="sub">' + esc(g) + '</div>';
+          if (g) html += '<div class="sub">' + esc(t('beer')[g] || g) + '</div>';
           inGroup.forEach(addRow);
         });
       } else {
@@ -958,12 +1137,12 @@
       '<path d="M0 62 C 80 40, 170 52, 250 66 S 360 72, 400 56 V110 H0z" fill="var(--dune2)"/>' +
       '<path d="M0 92 C 90 74, 190 84, 280 94 S 370 98, 400 88 V110 H0z" fill="var(--dune3)"/></svg>';
     html += '<div class="info">';
-    if (data.whatsapp) html += '<b>Delivery:</b> ' + esc(formatPhone(data.whatsapp)) + '<br>';
+    if (data.whatsapp) html += '<b>' + esc(t('f_delivery')) + ':</b> ' + esc(formatPhone(data.whatsapp)) + '<br>';
     html += '<b>Instagram:</b> <a href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener">@' + INSTAGRAM + '</a><br>';
-    html += '<b>Localização:</b> Praia de Barra do Rio – Centro<br>';
-    html += '<b>Pagamento:</b> dinheiro, cartão (débito/crédito) e Pix';
-    if (hasHours()) html += '<br><b>Pedidos:</b> ' + esc(hoursSummary());
-    html += '<hr><small>Venda proibida para menores de 18 anos.</small>';
+    html += '<b>' + esc(t('f_location')) + ':</b> ' + esc(t('location')) + '<br>';
+    html += '<b>' + esc(t('f_payment')) + ':</b> ' + esc(t('payment_val'));
+    if (hasHours()) html += '<br><b>' + esc(t('f_orders')) + ':</b> ' + esc(hoursSummary());
+    html += '<hr><small>' + esc(t('minors')) + '</small>';
     html += '</div></footer>';
 
     app.innerHTML = html;
@@ -995,7 +1174,31 @@
     activate(0);
     renderCartBar();
     updateOpenState();
-    setInterval(updateOpenState, 60000);  // página aberta muda sozinha na hora de abrir/fechar
+    // página aberta muda sozinha na hora de abrir/fechar (um timer só, mesmo trocando de idioma)
+    if (!openTimer) openTimer = setInterval(updateOpenState, 60000);
+  }
+  var openTimer = null;
+
+  // Troca de idioma: redesenha a página mantendo o que já está no carrinho
+  function setLang(l) {
+    if (l === LANG || !I18N[l]) return;
+    var keep = order.map(function (k) {
+      var ln = registry[k].line;
+      return { id: ln.menu_item_id, comp: ln.complemento || null, half: ln.half_with || null, qty: cart[k] };
+    });
+    LANG = l;
+    remember('lang', l);
+    applyStatic();
+    registry = {}; cart = {}; order = []; leaderIdx = 0;
+    render(DATA);
+    if (!deliveryAvailable(DATA)) applyDeliveryOff();
+    if (!LIVE) applyOfflineTexts();
+    keep.forEach(function (x) { var k = resolveLine(x); if (k) changeQty(k, x.qty); });
+    if (!keep.length) offerRepeat();
+  }
+  function applyOfflineTexts() {
+    document.getElementById('send-btn').textContent = t('continue_wa');
+    document.querySelector('.send-hint').textContent = t('via_wa');
   }
 
   // ── Horário de pedidos ──────────────────────────────────────────────
@@ -1004,8 +1207,6 @@
   // (sem fim) vale até 5h da madrugada e não mostra hora de fechar.
   var OPEN_END = 1440 + 5 * 60;
   var DAY_KEYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];  // = Date.getDay()
-  var DAY_SHORT = { seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb', dom: 'Dom' };
-  var DAY_LONG = { seg: 'segunda', ter: 'terça', qua: 'quarta', qui: 'quinta', sex: 'sexta', sab: 'sábado', dom: 'domingo' };
 
   function hasHours() { return !!(DATA && DATA.hours && Object.keys(DATA.hours).length); }
   function toMin(s) { var p = s.trim().split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
@@ -1022,6 +1223,7 @@
   }
   function hm(min) {
     var h = Math.floor(min / 60) % 24, m = min % 60;
+    if (LANG === 'en') return h + ':' + String(m).padStart(2, '0');
     return h + 'h' + (m ? String(m).padStart(2, '0') : '');
   }
   // Range em andamento agora (com o minuto em que fecha), ou null
@@ -1044,25 +1246,25 @@
   }
   function closedText() {
     var n = nextOpening(new Date());
-    if (!n) return 'Fechado no momento';
-    var when = n.days === 0 ? 'hoje' : n.days === 1 ? 'amanhã' : DAY_LONG[n.key];
-    return 'Fechado agora · abrimos ' + when + ' às ' + hm(n.start);
+    if (!n) return t('closed');
+    var when = n.days === 0 ? t('today') : n.days === 1 ? t('tomorrow') : t('day_long')[n.key];
+    return t('closed_open', { when: when, h: hm(n.start) });
   }
   function hoursSummary() {
     // "Ter a Qui 17h às 23h · Sex e Sáb 17h às 2h" — junta dias seguidos com o mesmo horário
     var order = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'], groups = [];
     order.forEach(function (k) {
       var txt = rangesOf(k).map(function (r) {
-        return r[2] ? 'a partir das ' + hm(r[0]) : hm(r[0]) + ' às ' + hm(r[1]);
-      }).join(' e ');
+        return r[2] ? t('from_h', { h: hm(r[0]) }) : t('range', { a: hm(r[0]), b: hm(r[1]) });
+      }).join(t('and'));
       if (!txt) return;
       var last = groups[groups.length - 1];
       if (last && last.txt === txt && order.indexOf(last.days[last.days.length - 1]) === order.indexOf(k) - 1) last.days.push(k);
       else groups.push({ txt: txt, days: [k] });
     });
     return groups.map(function (g) {
-      var d = g.days.map(function (k) { return DAY_SHORT[k]; });
-      var label = d.length >= 3 ? d[0] + ' a ' + d[d.length - 1] : d.join(' e ');
+      var d = g.days.map(function (k) { return t('day_short')[k]; });
+      var label = d.length >= 3 ? d[0] + t('to') + d[d.length - 1] : d.join(t('and'));
       return label + ' ' + g.txt;
     }).join(' · ');
   }
@@ -1072,12 +1274,12 @@
     var r = currentRange(new Date());
     el.hidden = false;
     el.classList.toggle('closed', !r);
-    el.textContent = r ? (r[2] ? 'Aberto agora' : 'Aberto agora · até ' + hm(r[1])) : closedText();
+    el.textContent = r ? (r[2] ? t('open_now') : t('open_until', { h: hm(r[1]) })) : closedText();
     if (!sending && document.getElementById('sheet-form') && !document.getElementById('sheet-form').hidden) {
       var btn = document.getElementById('send-btn');
       btn.disabled = !r;
-      if (!r) btn.textContent = 'Fechado agora';
-      else btn.textContent = LIVE ? 'Enviar pedido' : 'Continuar no WhatsApp';
+      if (!r) btn.textContent = t('closed_btn');
+      else btn.textContent = LIVE ? t('send') : t('continue_wa');
     }
   }
 
@@ -1105,7 +1307,7 @@
       registry[key] = {
         // Mesmo formato da aba "½ Meia" da comanda: "Pizza Calabresa / Mussarela"
         name: halfName(first.name, second.name),
-        label: '½ ' + shortPizza(first.name) + ' + ½ ' + shortPizza(second.name),
+        label: '½ ' + pizzaLabel(first) + ' + ½ ' + pizzaLabel(second),
         price: Math.max(first.price, second.price),
         category: catName, dynamic: true,
         line: { menu_item_id: first.id, half_with: second.id }
@@ -1150,13 +1352,14 @@
     if (l.half) {
       var b = findItem(l.half);
       if (!b || b.ci !== a.ci) return null;
-      return { label: halfName(a.item.name, b.item.name), price: Math.max(a.item.price, b.item.price) };
+      return { label: '½ ' + pizzaLabel(a.item) + ' + ½ ' + pizzaLabel(b.item), price: Math.max(a.item.price, b.item.price) };
     }
     if (l.comp) {
-      if ((a.item.complementos || []).indexOf(l.comp) < 0) return null;
-      return { label: a.item.name + ' - ' + l.comp, price: a.item.price };
+      var ci = (a.item.complementos || []).indexOf(l.comp);
+      if (ci < 0) return null;
+      return { label: trName(a.item) + ' · ' + trComps(a.item)[ci], price: a.item.price };
     }
-    return { label: a.item.name, price: a.item.price };
+    return { label: trName(a.item), price: a.item.price };
   }
 
   // Põe a linha no carrinho de hoje e devolve a chave (cria a linha de
@@ -1192,14 +1395,14 @@
     if (!ok.length) return;
 
     var names = ok.slice(0, 3).map(function (x) { return x.l.qty + 'x ' + x.pv.label; }).join(', ') +
-      (ok.length > 3 ? ' e mais ' + (ok.length - 3) : '');
-    var note = money(total) + ' com os preços de hoje';
-    if (missing) note += ' · ' + missing + (missing > 1 ? ' itens não estão disponíveis' : ' item não está disponível') + ' hoje';
+      (ok.length > 3 ? t('and_more', { n: ok.length - 3 }) : '');
+    var note = t('today_prices', { v: money(total) });
+    if (missing) note += ' · ' + t(missing > 1 ? 'missing_many' : 'missing_one', { n: missing });
 
-    box.innerHTML = '<div class="repeat"><div class="repeat-text"><b>Pedir de novo?</b>' +
+    box.innerHTML = '<div class="repeat"><div class="repeat-text"><b>' + esc(t('repeat_q')) + '</b>' +
       '<span>' + esc(names) + '</span><small>' + esc(note) + '</small></div>' +
-      '<button class="repeat-btn" id="repeat-btn">Repetir</button>' +
-      '<button class="repeat-x" id="repeat-x" aria-label="Dispensar">&times;</button></div>';
+      '<button class="repeat-btn" id="repeat-btn">' + esc(t('repeat')) + '</button>' +
+      '<button class="repeat-x" id="repeat-x" aria-label="' + esc(t('dismiss')) + '">&times;</button></div>';
 
     document.getElementById('repeat-btn').addEventListener('click', function () {
       ok.forEach(function (x) { var k = resolveLine(x.l); if (k) changeQty(k, x.l.qty); });
@@ -1216,6 +1419,9 @@
 
   // ── Eventos ─────────────────────────────────────────────────────────
   document.addEventListener('click', function (e) {
+    var lg = e.target.closest('[data-lang]');
+    if (lg) { setLang(lg.getAttribute('data-lang')); return; }
+
     var q = e.target.closest('[data-qty]');
     if (q) { changeQty(q.getAttribute('data-qty'), parseInt(q.getAttribute('data-delta'), 10)); return; }
 
@@ -1272,6 +1478,7 @@
   document.getElementById('c-name').value = recall('name');
   document.getElementById('c-phone').value = recall('phone') ? formatPhone(recall('phone')) : '';
   document.getElementById('c-where').value = recall('where');
+  applyStatic();
 
   function fetchJson(url, ms) {
     var ctrl = 'AbortController' in window ? new AbortController() : null;
@@ -1292,16 +1499,13 @@
     .then(function (data) {
       // Casa pausou os pedidos pelo site: mesmo caminho do PC fora do ar (WhatsApp)
       if (data.orders_paused) LIVE = false;
-      if (!LIVE) {
-        document.getElementById('send-btn').textContent = 'Continuar no WhatsApp';
-        document.querySelector('.send-hint').textContent = 'Seu pedido vai pelo WhatsApp do Recanto.';
-      }
+      if (!LIVE) applyOfflineTexts();
       render(data);
       if (!deliveryAvailable(data)) applyDeliveryOff();
       offerRepeat();
     })
     .catch(function () {
-      app.innerHTML = '<div class="state-msg">Não conseguimos carregar o cardápio agora. Tente novamente em instantes.</div>';
+      app.innerHTML = '<div class="state-msg">' + esc(t('load_fail')) + '</div>';
     });
 })();
 </script>
