@@ -382,7 +382,7 @@
       </div>
       <div class="field" id="f-phone">
         <label for="c-phone">WhatsApp</label>
-        <input id="c-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(84) 99999-9999">
+        <input id="c-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" data-i18n-ph="phone_ph" placeholder="(84) 99999-9999">
       </div>
       <div class="field" id="f-kind">
         <span class="label" data-i18n="how">Como prefere?</span>
@@ -481,6 +481,7 @@
     pt: {
       loading: 'Carregando cardápio…', see_order: 'Ver pedido', your_order: 'Seu pedido', close: 'Fechar', total: 'Total',
       item: 'item', items: 'itens', your_name: 'Seu nome', name_ph: 'Como te chamamos?', how: 'Como prefere?',
+      phone_ph: '(84) 99999-9999',
       delivery: '🛵 Entrega', pickup: '🏖️ Retirada', delivery_hint: 'Entregamos só aqui na Praia de Barra do Rio.',
       where: 'Onde entregar?', optional: '(opcional)', where_ph: 'Ex.: barraca 3, casa azul perto da igreja',
       where_hint: 'Se não souber explicar, a gente te chama no WhatsApp pra combinar.', pay: 'Como vai pagar?',
@@ -512,99 +513,102 @@
     },
     en: {
       loading: 'Loading menu…', see_order: 'View order', your_order: 'Your order', close: 'Close', total: 'Total',
-      item: 'item', items: 'items', your_name: 'Your name', name_ph: 'What should we call you?', how: 'How would you like it?',
+      item: 'item', items: 'items', your_name: 'Your name', name_ph: 'Your first name', how: 'Delivery or pick-up?',
+      phone_ph: 'With country code, e.g. +1 555 123 4567',
       delivery: '🛵 Delivery', pickup: '🏖️ Pick-up', delivery_hint: 'We only deliver here on Barra do Rio beach.',
-      where: 'Where should we deliver?', optional: '(optional)', where_ph: 'E.g.: beach tent 3, blue house near the church',
-      where_hint: "If it's hard to explain, we'll message you on WhatsApp.", pay: 'How will you pay?',
-      cash: 'Cash', credit: 'Credit card', debit: 'Debit card', pix_hint: "We'll send you our Pix key on WhatsApp.",
-      change: 'Change for how much?', change_ph: 'E.g.: 100', notes: 'Notes', notes_ph: 'No onions, well done…',
-      send: 'Send order', sending: 'Sending…', send_hint: 'Recanto gets your order right away and WhatsApp opens with it ready to send.',
-      confirm_wa: 'Confirm on WhatsApp', open_wa: 'Open WhatsApp', new_order: 'Place another order', choose: 'Choose',
+      where: 'Delivery address', optional: '(optional)', where_ph: 'E.g. blue house near the church',
+      where_hint: "Hard to explain? We'll message you on WhatsApp to sort it out.", pay: 'How would you like to pay?',
+      cash: 'Cash', credit: 'Credit', debit: 'Debit', pix_hint: "We'll send you our Pix key on WhatsApp.",
+      change: 'Need change? For how much?', change_ph: 'E.g. 100', notes: 'Special requests', notes_ph: 'No onions, well done…',
+      send: 'Send order', sending: 'Sending…', send_hint: 'Recanto gets your order instantly, and WhatsApp opens with your message ready to send.',
+      confirm_wa: 'Confirm on WhatsApp', open_wa: 'Open WhatsApp', new_order: 'Start a new order', choose: 'Choose one',
       remove_x: 'Remove', add_x: 'Add', choose_x: 'Choose',
-      err_name: 'Please enter your name.', err_phone: 'Please enter your WhatsApp number with area code.', err_kind: 'Choose delivery or pick-up.', err_pay: 'Choose how you will pay.',
-      too_many: 'Too many orders in a row. Please wait a moment or message us on WhatsApp.', cant_register: "We couldn't place your order.",
-      only_wa: 'Send via WhatsApp only', order_received: 'Order #{n} received!', one_tap: 'Just one more tap!',
-      opening_wa: "Opening Recanto's WhatsApp with your order… If it doesn't open, tap the button below.", seeing: "We've got your order!",
-      kicker: 'Bar & Restaurant', today_notice: "Today's notice", no_delivery_today: '🏖️ No delivery today — pick-up at the bar only.',
+      err_name: 'Please enter your name.', err_phone: 'Please enter your WhatsApp number with the country code (e.g. +1…).', err_kind: 'Please choose delivery or pick-up.', err_pay: 'Please choose a payment method.',
+      too_many: 'Too many orders in a row. Please wait a moment or message us on WhatsApp.', cant_register: "Sorry, we couldn't place your order.",
+      only_wa: 'Send via WhatsApp instead', order_received: 'Order #{n} received!', one_tap: 'Almost done!',
+      opening_wa: "Opening Recanto's WhatsApp with your order… If nothing happens, tap the button below.", seeing: "We've got your order!",
+      kicker: 'Bar & Restaurant', today_notice: 'Today', no_delivery_today: '🏖️ No delivery today — pick-up at the bar only.',
       no_delivery_hint: 'No delivery today — pick-up at the bar only.',
-      paused_b: 'Online orders are paused right now.', paused: 'Build your order as usual and finish it on WhatsApp.',
-      follow_ig: 'Follow us on Instagram', half_title: 'Make it half & half', half_first: 'First half', half_second: 'Second half',
-      half_hint: 'Priced as the more expensive half', add: 'Add',
-      f_delivery: 'Delivery', f_location: 'Location', location: 'Barra do Rio Beach – Centro', f_payment: 'Payment',
-      payment_val: 'cash, card (debit/credit) and Pix', f_orders: 'Orders', minors: 'No alcohol sales to anyone under 18.',
+      paused_b: 'Online ordering is paused right now.', paused: 'You can still build your order here and send it via WhatsApp.',
+      follow_ig: 'Follow us on Instagram', half_title: 'Half & half pizza', half_first: 'First half', half_second: 'Second half',
+      half_hint: 'Charged at the price of the pricier half', add: 'Add',
+      f_delivery: 'Delivery', f_location: 'Location', location: 'Praia de Barra do Rio – Centro', f_payment: 'Payment',
+      payment_val: 'cash, debit/credit card and Pix', f_orders: 'Online orders', minors: 'No alcohol sold to anyone under 18.',
       closed: 'Closed right now', closed_open: 'Closed now · we open {when} at {h}', today: 'today', tomorrow: 'tomorrow',
       open_now: 'Open now', open_until: 'Open now · until {h}', closed_btn: 'Closed now', continue_wa: 'Continue on WhatsApp',
-      via_wa: "Your order goes through Recanto's WhatsApp.", from_h: 'from {h}', range: '{a} to {b}', and: ' and ', to: ' to ',
-      repeat_q: 'Order again?', repeat: 'Repeat', dismiss: 'Dismiss', and_more: ' and {n} more', today_prices: "{v} at today's prices",
+      via_wa: "Your order will be sent through Recanto's WhatsApp.", from_h: 'from {h}', range: '{a}–{b}', and: ' & ', to: '–',
+      repeat_q: 'Order the same again?', repeat: 'Reorder', dismiss: 'Dismiss', and_more: ' + {n} more', today_prices: "{v} at today's prices",
       missing_one: "{n} item isn't available today", missing_many: "{n} items aren't available today",
       load_fail: "We couldn't load the menu right now. Please try again in a moment.",
-      beer: { 'Long Neck': 'Long Neck', '600ml': '600 ml bottle', 'Litrão': '1 L bottle' },
+      beer: { 'Long Neck': 'Long Neck', '600ml': '600 ml bottles', 'Litrão': '1 L bottles' },
       day_short: { seg: 'Mon', ter: 'Tue', qua: 'Wed', qui: 'Thu', sex: 'Fri', sab: 'Sat', dom: 'Sun' },
-      day_long: { seg: 'Monday', ter: 'Tuesday', qua: 'Wednesday', qui: 'Thursday', sex: 'Friday', sab: 'Saturday', dom: 'Sunday' }
+      day_long: { seg: 'on Monday', ter: 'on Tuesday', qua: 'on Wednesday', qui: 'on Thursday', sex: 'on Friday', sab: 'on Saturday', dom: 'on Sunday' }
     },
     fr: {
-      loading: 'Chargement du menu…', see_order: 'Voir la commande', your_order: 'Votre commande', close: 'Fermer', total: 'Total',
-      item: 'article', items: 'articles', your_name: 'Votre prénom', name_ph: 'Comment vous appelez-vous ?', how: 'Comment préférez-vous ?',
-      delivery: '🛵 Livraison', pickup: '🏖️ À emporter', delivery_hint: 'Nous livrons seulement ici, sur la plage de Barra do Rio.',
-      where: 'Où livrer ?', optional: '(facultatif)', where_ph: 'Ex. : paillote 3, maison bleue près de l’église',
-      where_hint: 'Si c’est difficile à expliquer, on vous écrit sur WhatsApp.', pay: 'Comment allez-vous payer ?',
-      cash: 'Espèces', credit: 'Carte de crédit', debit: 'Carte de débit', pix_hint: 'On vous envoie la clé Pix sur WhatsApp.',
-      change: 'Monnaie sur combien ?', change_ph: 'Ex. : 100', notes: 'Remarques', notes_ph: 'Sans oignon, bien cuit…',
-      send: 'Envoyer la commande', sending: 'Envoi…', send_hint: 'Le Recanto reçoit votre commande tout de suite et WhatsApp s’ouvre avec le message prêt.',
-      confirm_wa: 'Confirmer sur WhatsApp', open_wa: 'Ouvrir WhatsApp', new_order: 'Passer une autre commande', choose: 'Choisissez',
+      loading: 'Chargement de la carte…', see_order: 'Voir ma commande', your_order: 'Votre commande', close: 'Fermer', total: 'Total',
+      item: 'article', items: 'articles', your_name: 'Votre prénom', name_ph: 'Votre prénom', how: 'Livraison ou à emporter ?',
+      phone_ph: 'Avec l’indicatif, ex. +33 6 12 34 56 78',
+      delivery: '🛵 Livraison', pickup: '🏖️ À emporter', delivery_hint: 'Nous livrons uniquement sur la plage de Barra do Rio.',
+      where: 'Adresse de livraison', optional: '(facultatif)', where_ph: 'Ex. : maison bleue près de l’église',
+      where_hint: 'Difficile à expliquer ? On vous écrit sur WhatsApp pour s’organiser.', pay: 'Comment souhaitez-vous payer ?',
+      cash: 'Espèces', credit: 'Crédit', debit: 'Débit', pix_hint: 'On vous envoie notre clé Pix sur WhatsApp.',
+      change: 'Besoin de monnaie ? Sur quel montant ?', change_ph: 'Ex. : 100', notes: 'Remarques', notes_ph: 'Sans oignon, bien cuit…',
+      send: 'Envoyer la commande', sending: 'Envoi en cours…', send_hint: 'Le Recanto reçoit votre commande tout de suite, et WhatsApp s’ouvre avec le message prêt à envoyer.',
+      confirm_wa: 'Confirmer sur WhatsApp', open_wa: 'Ouvrir WhatsApp', new_order: 'Nouvelle commande', choose: 'Faites votre choix',
       remove_x: 'Retirer', add_x: 'Ajouter', choose_x: 'Choisir',
-      err_name: 'Indiquez votre prénom.', err_phone: 'Indiquez votre numéro WhatsApp avec l’indicatif.', err_kind: 'Choisissez livraison ou à emporter.', err_pay: 'Choisissez le moyen de paiement.',
-      too_many: 'Trop de commandes d’affilée. Patientez un peu ou écrivez-nous sur WhatsApp.', cant_register: 'Impossible d’enregistrer la commande.',
-      only_wa: 'Envoyer seulement par WhatsApp', order_received: 'Commande n° {n} reçue !', one_tap: 'Plus qu’un clic !',
-      opening_wa: 'Ouverture du WhatsApp du Recanto avec votre commande… Si rien ne s’ouvre, touchez le bouton ci-dessous.', seeing: 'Nous avons bien reçu votre commande !',
-      kicker: 'Bar & Restaurant', today_notice: 'Info du jour', no_delivery_today: '🏖️ Pas de livraison aujourd’hui — seulement à emporter au bar.',
-      no_delivery_hint: 'Pas de livraison aujourd’hui — seulement à emporter au bar.',
-      paused_b: 'Les commandes en ligne sont en pause.', paused: 'Composez votre commande et finalisez-la sur WhatsApp.',
+      err_name: 'Indiquez votre prénom.', err_phone: 'Indiquez votre numéro WhatsApp avec l’indicatif du pays (ex. +33…).', err_kind: 'Choisissez livraison ou à emporter.', err_pay: 'Choisissez un moyen de paiement.',
+      too_many: 'Trop de commandes d’affilée. Patientez un instant ou écrivez-nous sur WhatsApp.', cant_register: 'Désolé, impossible d’enregistrer la commande.',
+      only_wa: 'Envoyer plutôt par WhatsApp', order_received: 'Commande n° {n} reçue !', one_tap: 'Plus qu’une étape !',
+      opening_wa: 'Ouverture du WhatsApp du Recanto avec votre commande… Si rien ne s’ouvre, touchez le bouton ci-dessous.', seeing: 'Votre commande est bien arrivée !',
+      kicker: 'Bar & Restaurant', today_notice: 'Aujourd’hui', no_delivery_today: '🏖️ Pas de livraison aujourd’hui — uniquement à emporter au bar.',
+      no_delivery_hint: 'Pas de livraison aujourd’hui — uniquement à emporter au bar.',
+      paused_b: 'Les commandes en ligne sont suspendues pour le moment.', paused: 'Composez quand même votre commande ici et envoyez-la par WhatsApp.',
       follow_ig: 'Suivez-nous sur Instagram', half_title: 'Pizza moitié-moitié', half_first: 'Première moitié', half_second: 'Deuxième moitié',
       half_hint: 'Au prix de la moitié la plus chère', add: 'Ajouter',
-      f_delivery: 'Livraison', f_location: 'Adresse', location: 'Plage de Barra do Rio – Centro', f_payment: 'Paiement',
-      payment_val: 'espèces, carte (débit/crédit) et Pix', f_orders: 'Commandes', minors: 'Vente d’alcool interdite aux moins de 18 ans.',
-      closed: 'Fermé en ce moment', closed_open: 'Fermé · ouverture {when} à {h}', today: 'aujourd’hui', tomorrow: 'demain',
+      f_delivery: 'Livraison', f_location: 'Adresse', location: 'Praia de Barra do Rio – Centro', f_payment: 'Paiement',
+      payment_val: 'espèces, carte bancaire et Pix', f_orders: 'Commandes en ligne', minors: 'Vente d’alcool interdite aux mineurs.',
+      closed: 'Fermé pour le moment', closed_open: 'Fermé · ouverture {when} à {h}', today: 'aujourd’hui', tomorrow: 'demain',
       open_now: 'Ouvert', open_until: 'Ouvert · jusqu’à {h}', closed_btn: 'Fermé', continue_wa: 'Continuer sur WhatsApp',
-      via_wa: 'Votre commande passe par le WhatsApp du Recanto.', from_h: 'à partir de {h}', range: '{a} à {b}', and: ' et ', to: ' au ',
-      repeat_q: 'Recommander ?', repeat: 'Recommander', dismiss: 'Ignorer', and_more: ' et {n} de plus', today_prices: '{v} aux prix du jour',
+      via_wa: 'Votre commande sera envoyée par le WhatsApp du Recanto.', from_h: 'à partir de {h}', range: '{a}–{b}', and: ' et ', to: ' au ',
+      repeat_q: 'Commander la même chose ?', repeat: 'Recommander', dismiss: 'Ignorer', and_more: ' + {n} autres', today_prices: '{v} aux prix du jour',
       missing_one: '{n} article n’est pas disponible aujourd’hui', missing_many: '{n} articles ne sont pas disponibles aujourd’hui',
-      load_fail: 'Impossible de charger le menu pour le moment. Réessayez dans un instant.',
-      beer: { 'Long Neck': 'Long Neck', '600ml': 'Bouteille 600 ml', 'Litrão': 'Bouteille 1 L' },
+      load_fail: 'Impossible de charger la carte pour le moment. Réessayez dans un instant.',
+      beer: { 'Long Neck': 'Long neck', '600ml': 'Bouteilles 600 ml', 'Litrão': 'Bouteilles 1 L' },
       day_short: { seg: 'Lun', ter: 'Mar', qua: 'Mer', qui: 'Jeu', sex: 'Ven', sab: 'Sam', dom: 'Dim' },
       day_long: { seg: 'lundi', ter: 'mardi', qua: 'mercredi', qui: 'jeudi', sex: 'vendredi', sab: 'samedi', dom: 'dimanche' }
     },
     es: {
-      loading: 'Cargando el menú…', see_order: 'Ver pedido', your_order: 'Tu pedido', close: 'Cerrar', total: 'Total',
-      item: 'producto', items: 'productos', your_name: 'Tu nombre', name_ph: '¿Cómo te llamas?', how: '¿Cómo lo prefieres?',
-      delivery: '🛵 Entrega', pickup: '🏖️ Para llevar', delivery_hint: 'Solo entregamos aquí en la playa de Barra do Rio.',
-      where: '¿Dónde entregamos?', optional: '(opcional)', where_ph: 'Ej.: carpa 3, casa azul cerca de la iglesia',
-      where_hint: 'Si es difícil de explicar, te escribimos por WhatsApp.', pay: '¿Cómo vas a pagar?',
-      cash: 'Efectivo', credit: 'Tarjeta de crédito', debit: 'Tarjeta de débito', pix_hint: 'Te mandamos la clave Pix por WhatsApp.',
-      change: '¿Cambio para cuánto?', change_ph: 'Ej.: 100', notes: 'Observaciones', notes_ph: 'Sin cebolla, bien cocido…',
-      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'El Recanto recibe tu pedido al instante y WhatsApp se abre con el mensaje listo.',
-      confirm_wa: 'Confirmar por WhatsApp', open_wa: 'Abrir WhatsApp', new_order: 'Hacer otro pedido', choose: 'Elige',
+      loading: 'Cargando la carta…', see_order: 'Ver pedido', your_order: 'Tu pedido', close: 'Cerrar', total: 'Total',
+      item: 'producto', items: 'productos', your_name: 'Tu nombre', name_ph: 'Tu nombre', how: '¿Delivery o para retirar?',
+      phone_ph: 'Con código de país, ej. +54 9 11 1234-5678',
+      delivery: '🛵 Delivery', pickup: '🏖️ Retiro en el bar', delivery_hint: 'Solo hacemos delivery acá en la playa de Barra do Rio.',
+      where: 'Dirección de entrega', optional: '(opcional)', where_ph: 'Ej.: casa azul cerca de la iglesia',
+      where_hint: '¿Difícil de explicar? Te escribimos por WhatsApp para coordinar.', pay: '¿Cómo vas a pagar?',
+      cash: 'Efectivo', credit: 'Crédito', debit: 'Débito', pix_hint: 'Te mandamos nuestra clave Pix por WhatsApp.',
+      change: '¿Necesitas cambio? ¿De cuánto?', change_ph: 'Ej.: 100', notes: 'Observaciones', notes_ph: 'Sin cebolla, bien cocido…',
+      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'El Recanto recibe tu pedido al instante y se abre WhatsApp con el mensaje listo para enviar.',
+      confirm_wa: 'Confirmar por WhatsApp', open_wa: 'Abrir WhatsApp', new_order: 'Hacer otro pedido', choose: 'Elige una opción',
       remove_x: 'Quitar', add_x: 'Agregar', choose_x: 'Elegir',
-      err_name: 'Escribe tu nombre.', err_phone: 'Escribe tu WhatsApp con código de área.', err_kind: 'Elige entrega o para llevar.', err_pay: 'Elige cómo vas a pagar.',
-      too_many: 'Demasiados pedidos seguidos. Espera un poco o escríbenos por WhatsApp.', cant_register: 'No pudimos registrar el pedido.',
-      only_wa: 'Enviar solo por WhatsApp', order_received: '¡Pedido #{n} recibido!', one_tap: '¡Solo falta un toque!',
+      err_name: 'Escribe tu nombre.', err_phone: 'Escribe tu WhatsApp con el código de país (ej. +54…).', err_kind: 'Elige delivery o retiro en el bar.', err_pay: 'Elige cómo vas a pagar.',
+      too_many: 'Demasiados pedidos seguidos. Espera un momento o escríbenos por WhatsApp.', cant_register: 'Lo sentimos, no pudimos registrar el pedido.',
+      only_wa: 'Enviar por WhatsApp', order_received: '¡Pedido #{n} recibido!', one_tap: '¡Ya casi está!',
       opening_wa: 'Abriendo el WhatsApp del Recanto con tu pedido… Si no se abre, toca el botón de abajo.', seeing: '¡Ya recibimos tu pedido!',
-      kicker: 'Bar & Restaurante', today_notice: 'Aviso de hoy', no_delivery_today: '🏖️ Hoy no hay entrega — solo para llevar en el bar.',
-      no_delivery_hint: 'Hoy no hay entrega — solo para llevar en el bar.',
-      paused_b: 'Los pedidos por la web están en pausa.', paused: 'Arma tu pedido normalmente y termínalo por WhatsApp.',
-      follow_ig: 'Síguenos en Instagram', half_title: 'Arma tu pizza mitad y mitad', half_first: 'Primera mitad', half_second: 'Segunda mitad',
+      kicker: 'Bar & Restaurante', today_notice: 'Hoy', no_delivery_today: '🏖️ Hoy no hay delivery — solo retiro en el bar.',
+      no_delivery_hint: 'Hoy no hay delivery — solo retiro en el bar.',
+      paused_b: 'Los pedidos online están en pausa por ahora.', paused: 'Igual puedes armar tu pedido acá y enviarlo por WhatsApp.',
+      follow_ig: 'Síguenos en Instagram', half_title: 'Pizza mitad y mitad', half_first: 'Primera mitad', half_second: 'Segunda mitad',
       half_hint: 'Se cobra la mitad más cara', add: 'Agregar',
-      f_delivery: 'Delivery', f_location: 'Ubicación', location: 'Playa de Barra do Rio – Centro', f_payment: 'Pago',
-      payment_val: 'efectivo, tarjeta (débito/crédito) y Pix', f_orders: 'Pedidos', minors: 'Prohibida la venta de alcohol a menores de 18 años.',
-      closed: 'Cerrado en este momento', closed_open: 'Cerrado ahora · abrimos {when} a las {h}', today: 'hoy', tomorrow: 'mañana',
-      open_now: 'Abierto ahora', open_until: 'Abierto ahora · hasta las {h}', closed_btn: 'Cerrado ahora', continue_wa: 'Continuar por WhatsApp',
-      via_wa: 'Tu pedido va por el WhatsApp del Recanto.', from_h: 'desde las {h}', range: '{a} a {b}', and: ' y ', to: ' a ',
-      repeat_q: '¿Pedir de nuevo?', repeat: 'Repetir', dismiss: 'Descartar', and_more: ' y {n} más', today_prices: '{v} con los precios de hoy',
+      f_delivery: 'Delivery', f_location: 'Dónde estamos', location: 'Praia de Barra do Rio – Centro', f_payment: 'Formas de pago',
+      payment_val: 'efectivo, tarjeta de débito/crédito y Pix', f_orders: 'Pedidos online', minors: 'Prohibida la venta de alcohol a menores de 18 años.',
+      closed: 'Cerrado por ahora', closed_open: 'Cerrado · abrimos {when} a las {h}', today: 'hoy', tomorrow: 'mañana',
+      open_now: 'Abierto', open_until: 'Abierto · hasta las {h}', closed_btn: 'Cerrado', continue_wa: 'Continuar por WhatsApp',
+      via_wa: 'Tu pedido se envía por el WhatsApp del Recanto.', from_h: 'desde las {h}', range: '{a} a {b}', and: ' y ', to: ' a ',
+      repeat_q: '¿Pedir lo mismo de nuevo?', repeat: 'Repetir', dismiss: 'Descartar', and_more: ' y {n} más', today_prices: '{v} con los precios de hoy',
       missing_one: '{n} producto no está disponible hoy', missing_many: '{n} productos no están disponibles hoy',
-      load_fail: 'No pudimos cargar el menú ahora. Inténtalo de nuevo en un momento.',
-      beer: { 'Long Neck': 'Long Neck', '600ml': 'Botella 600 ml', 'Litrão': 'Botella 1 L' },
+      load_fail: 'No pudimos cargar la carta. Inténtalo de nuevo en un momento.',
+      beer: { 'Long Neck': 'Long neck', '600ml': 'Botellas de 600 ml', 'Litrão': 'Botellas de 1 L' },
       day_short: { seg: 'Lun', ter: 'Mar', qua: 'Mié', qui: 'Jue', sex: 'Vie', sab: 'Sáb', dom: 'Dom' },
-      day_long: { seg: 'lunes', ter: 'martes', qua: 'miércoles', qui: 'jueves', sex: 'viernes', sab: 'sábado', dom: 'domingo' }
+      day_long: { seg: 'el lunes', ter: 'el martes', qua: 'el miércoles', qui: 'el jueves', sex: 'el viernes', sab: 'el sábado', dom: 'el domingo' }
     }
   };
   var LANG = (function () {
@@ -688,7 +692,16 @@
   }
 
   function phoneDigits(v) { return String(v || '').replace(/\D/g, ''); }
+  // Número de fora do Brasil: "+" + código do país. Na página em outro idioma,
+  // número sem "+" também é tratado como internacional (o campo pede o código).
+  function phoneValue(raw) {
+    var d = phoneDigits(raw);
+    var intl = /^\s*\+/.test(String(raw || '')) || (LANG !== 'pt' && d.length >= 8);
+    if (intl && d.indexOf('55') !== 0) return { value: '+' + d, ok: d.length >= 8 && d.length <= 15 };
+    return { value: d, ok: d.length >= 10 && d.length <= 13 };
+  }
   function formatPhone(w) {
+    if (/^\s*\+/.test(String(w || '')) && phoneDigits(w).indexOf('55') !== 0) return '+' + phoneDigits(w);
     var d = phoneDigits(w);
     if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
     if (d.length < 10) return d;
@@ -898,8 +911,9 @@
     // (mensagens de erro no idioma da página; o pedido continua em português)
     if (!isOpenNow()) { showError(closedText() + '.'); updateOpenState(); return; }
     var name = document.getElementById('c-name').value.replace(/\s+/g, ' ').trim();
-    var phone = phoneDigits(document.getElementById('c-phone').value);
-    var badName = name.length < 2, badPhone = phone.length < 10 || phone.length > 13, badKind = !fulfillment, badPay = !payment;
+    var ph = phoneValue(document.getElementById('c-phone').value);
+    var phone = ph.value;
+    var badName = name.length < 2, badPhone = !ph.ok, badKind = !fulfillment, badPay = !payment;
     setInvalid('f-name', badName); setInvalid('f-phone', badPhone); setInvalid('f-kind', badKind); setInvalid('f-pay', badPay);
     if (badName || badPhone || badKind || badPay) {
       showError(badName ? t('err_name') : badPhone ? t('err_phone') : badKind ? t('err_kind') : t('err_pay'));
@@ -1230,7 +1244,7 @@
   }
   function hm(min) {
     var h = Math.floor(min / 60) % 24, m = min % 60;
-    if (LANG === 'en') return h + ':' + String(m).padStart(2, '0');
+    if (LANG === 'en' || LANG === 'es') return h + ':' + String(m).padStart(2, '0');
     return h + 'h' + (m ? String(m).padStart(2, '0') : '');
   }
   // Range em andamento agora (com o minuto em que fecha), ou null
