@@ -569,7 +569,7 @@
       payment_val: 'espèces, carte bancaire et Pix', f_orders: 'Commandes en ligne', minors: 'Vente d’alcool interdite aux mineurs.',
       closed: 'Fermé pour le moment', closed_open: 'Fermé · ouverture {when} à {h}', today: 'aujourd’hui', tomorrow: 'demain',
       open_now: 'Ouvert', open_until: 'Ouvert · jusqu’à {h}', closed_btn: 'Fermé', continue_wa: 'Continuer sur WhatsApp',
-      via_wa: 'Votre commande sera envoyée par le WhatsApp du Recanto.', from_h: 'à partir de {h}', range: '{a}–{b}', and: ' et ', to: ' au ',
+      via_wa: 'Votre commande sera envoyée par le WhatsApp du Recanto.', from_h: 'à partir de {h}', range: '{a}–{b}', and: ' et ', to: '–', colon: ' :',
       repeat_q: 'Commander la même chose ?', repeat: 'Recommander', dismiss: 'Ignorer', and_more: ' + {n} autres', today_prices: '{v} aux prix du jour',
       missing_one: '{n} article n’est pas disponible aujourd’hui', missing_many: '{n} articles ne sont pas disponibles aujourd’hui',
       load_fail: 'Impossible de charger la carte pour le moment. Réessayez dans un instant.',
@@ -1093,7 +1093,7 @@
         // Cerveja: marca é marca (o grupo de tamanho é que se traduz)
         var label = trName(item), group = null;
         if (pizza) label = pizzaLabel(item);
-        if (beer) { var g = beerGroup(item.name); label = g.label; group = g.group; }
+        if (beer) { var g = beerGroup(item.name); label = trOf(item) && trOf(item).name ? trOf(item).name : g.label; group = g.group; }
         var key = 'i' + ci + '-' + ii;
         registry[key] = {
           name: item.name, label: label, price: item.price, category: cat.name,
@@ -1158,11 +1158,11 @@
       '<path d="M0 62 C 80 40, 170 52, 250 66 S 360 72, 400 56 V110 H0z" fill="var(--dune2)"/>' +
       '<path d="M0 92 C 90 74, 190 84, 280 94 S 370 98, 400 88 V110 H0z" fill="var(--dune3)"/></svg>';
     html += '<div class="info">';
-    if (data.whatsapp) html += '<b>' + esc(t('f_delivery')) + ':</b> ' + esc(formatPhone(data.whatsapp)) + '<br>';
+    if (data.whatsapp) html += '<b>' + esc(t('f_delivery')) + (t('colon') || ':') + '</b> ' + esc(formatPhone(data.whatsapp)) + '<br>';
     html += '<b>Instagram:</b> <a href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener">@' + INSTAGRAM + '</a><br>';
-    html += '<b>' + esc(t('f_location')) + ':</b> ' + esc(t('location')) + '<br>';
-    html += '<b>' + esc(t('f_payment')) + ':</b> ' + esc(t('payment_val'));
-    if (hasHours()) html += '<br><b>' + esc(t('f_orders')) + ':</b> ' + esc(hoursSummary());
+    html += '<b>' + esc(t('f_location')) + (t('colon') || ':') + '</b> ' + esc(t('location')) + '<br>';
+    html += '<b>' + esc(t('f_payment')) + (t('colon') || ':') + '</b> ' + esc(t('payment_val'));
+    if (hasHours()) html += '<br><b>' + esc(t('f_orders')) + (t('colon') || ':') + '</b> ' + esc(hoursSummary());
     html += '<hr><small>' + esc(t('minors')) + '</small>';
     html += '</div></footer>';
 
