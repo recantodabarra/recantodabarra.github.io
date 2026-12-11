@@ -1679,8 +1679,9 @@
   var live = function (base) { return fetchJson(base + '/api/cardapio/' + encodeURIComponent(slug), 7000); };
   (ON_PC ? live('') : fetchJson('menu.json?v=' + Date.now(), 8000).then(function (copy) {
     var offline = function () { LIVE = false; return copy; };
-    if (!copy.api_url) return offline();
-    return live(copy.api_url).then(function (d) { API = copy.api_url; return d; }, offline);
+    // Endereço do PC deste bar (Funnel), caso o menu.json venha sem api_url
+    var apiUrl = copy.api_url || 'https://gomes-pc.cod-aldebaran.ts.net:8443';
+    return live(apiUrl).then(function (d) { API = apiUrl; return d; }, offline);
   }))
     .then(function (data) {
       // Casa pausou os pedidos pelo site: mesmo caminho do PC fora do ar (WhatsApp)
