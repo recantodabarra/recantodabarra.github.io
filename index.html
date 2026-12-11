@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cardápio — Recanto da Barra</title>
+<title>Cardápio</title>
 <script>
-  // Ícone da aba / tela inicial = logo do Recanto. Mesmo caminho-base do logo
-  // na página: no PC os arquivos ficam em /static/, no GitHub Pages na raiz.
+  // Ícone da aba / tela inicial = o do bar (pasta marca/ na instalação; sem
+  // ela, o do Barrio). No PC os arquivos ficam em /static/, no GitHub na raiz.
   (function () {
     var base = /\/cardapio\//.test(location.pathname) ? '/static/' : '';
     document.write(
@@ -76,11 +76,16 @@
   }
   .squiggle{display:block;width:100%;height:12px;margin-top:14px;color:var(--dots);}
   /* Idioma: discreto, no canto de cima (abre sempre em português) */
-  .lang-pick{position:absolute;top:10px;right:12px;z-index:5;text-align:right;}
+  /* fica à esquerda do sol (.sun: right 16px + 52px), com respiro, sem sobrepor */
+  .lang-pick{position:absolute;top:14px;right:80px;z-index:5;text-align:right;}
   .lang-btn{
-    border:0;background:transparent;color:var(--muted);font-size:.72rem;font-weight:600;
-    padding:4px 6px;cursor:pointer;opacity:.75;
+    display:inline-flex;align-items:center;gap:4px;
+    border:1px solid rgba(196,160,131,.55);background:rgba(253,232,210,.85);color:var(--brown);
+    font-size:.68rem;font-weight:600;letter-spacing:.06em;line-height:1;
+    padding:5px 9px;border-radius:999px;cursor:pointer;
   }
+  .lang-btn svg{width:12px;height:12px;opacity:.8;}
+  .lang-menu{position:absolute;right:0;top:100%;}
   .lang-menu{
     margin-top:2px;background:var(--paper);border:1px solid var(--dots);border-radius:10px;
     box-shadow:0 6px 18px rgba(42,26,16,.15);overflow:hidden;
@@ -97,6 +102,7 @@
   }
   .open-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;}
   .open-status.closed{background:rgba(110,16,16,.1);color:var(--wine);}
+  .open-status[hidden]{display:none;}  /* sem horário cadastrado: nada (o display acima venceria o hidden) */
   .paused-note{
     max-width:420px;margin:12px auto 0;padding:9px 14px;border-radius:14px;
     background:rgba(156,74,26,.1);border:1px solid rgba(156,74,26,.25);
@@ -154,7 +160,45 @@
     background:rgba(253,232,210,.9);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   }
-  .tabs-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none;}
+  .tabs-bar{display:flex;align-items:center;}
+  .tabs-wrap{position:relative;flex:1;min-width:0;}
+  /* fade sutil na direita: avisa que tem mais categoria (some no fim da rolagem) */
+  .tabs-wrap::after{
+    content:'';position:absolute;top:0;right:0;bottom:0;width:36px;pointer-events:none;
+    background:linear-gradient(to right,rgba(253,232,210,0),rgba(253,232,210,.95));
+    opacity:0;transition:opacity .2s;
+  }
+  .tabs-wrap.more::after{opacity:1;}
+  .tabs-wrap::before{
+    content:'';position:absolute;top:0;left:0;bottom:0;width:20px;pointer-events:none;z-index:1;
+    background:linear-gradient(to left,rgba(253,232,210,0),rgba(253,232,210,.95));
+    opacity:0;transition:opacity .2s;
+  }
+  .tabs-wrap.less::before{opacity:1;}
+  .tabs-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 10px 6px;scrollbar-width:none;}
+  .search-btn{
+    flex:0 0 auto;width:34px;height:34px;margin-left:12px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+    border:1px solid var(--dots);background:transparent;color:var(--brown);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .search-btn svg{width:16px;height:16px;}
+  .search-box{flex:1;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 16px;}
+  .search-box[hidden]{display:none;}
+  .search-field{flex:1;min-width:0;display:flex;align-items:center;gap:8px;
+    border-bottom:1.5px dotted var(--dots);padding:4px 2px;color:var(--brown);}
+  .search-field svg{width:15px;height:15px;flex-shrink:0;opacity:.75;}
+  .search-field input{
+    flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);
+    font-family:var(--sans);font-size:16px; /* 16px evita o zoom automático do iPhone */
+  }
+  .search-field input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;}
+  .search-field input::placeholder{color:var(--muted);font-style:italic;opacity:.8;}
+  .search-close{border:0;background:transparent;color:var(--terra);font-size:.8rem;font-weight:600;
+    padding:6px 4px;cursor:pointer;white-space:nowrap;}
+  .tabs.searching .search-btn,.tabs.searching .tabs-wrap{display:none;}
+  .search-empty{text-align:center;font-style:italic;color:var(--muted);padding:34px 10px 10px;}
+  .search-hide{display:none !important;}
   .tabs-scroll::-webkit-scrollbar{display:none;}
   .tab{
     flex:0 0 auto;padding:7px 14px;border-radius:999px;
@@ -390,7 +434,7 @@
           <button type="button" data-kind="delivery" role="radio" aria-checked="false" data-i18n="delivery">🛵 Entrega</button>
           <button type="button" data-kind="pickup" role="radio" aria-checked="false" data-i18n="pickup">🏖️ Retirada</button>
         </div>
-        <p class="hint" id="kind-hint" hidden data-i18n="delivery_hint">Entregamos só aqui na Praia de Barra do Rio.</p>
+        <p class="hint" id="kind-hint" hidden data-i18n="delivery_hint">Entregamos só aqui na Rua Exemplo, 100 - Centro.</p>
       </div>
       <div class="field" id="f-where" hidden>
         <label for="c-where"><span data-i18n="where">Onde entregar?</span> <span class="opt" data-i18n="optional">(opcional)</span></label>
@@ -418,13 +462,13 @@
 
       <p class="form-error" id="form-error" hidden></p>
       <button class="send" id="send-btn" data-i18n="send">Enviar pedido</button>
-      <p class="send-hint" data-i18n="send_hint">O Recanto recebe na hora e seu WhatsApp abre com o pedido pronto pra enviar.</p>
+      <p class="send-hint" data-i18n="send_hint">Recebemos na hora e seu WhatsApp abre com o pedido pronto pra enviar.</p>
     </div>
 
     <div id="sheet-done" class="done" hidden>
       <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></div>
       <h4 id="done-title">Pedido recebido!</h4>
-      <p id="done-text">Abrindo o WhatsApp do Recanto com seu pedido…</p>
+      <p id="done-text">Abrindo o WhatsApp com seu pedido…</p>
       <a class="send whats" id="done-whats" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.900 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.3-6.2-3.5-8.4z"/></svg>
         <span data-i18n="confirm_wa">Confirmar no WhatsApp</span>
@@ -448,10 +492,11 @@
   // A mesma página roda em dois lugares:
   //   - no próprio PC, via Funnel (…ts.net:8443/cardapio/matriz) → API no mesmo endereço
   //   - no GitHub Pages (sempre no ar)                            → API do PC, de fora
-  // No GitHub, se o PC não responder, usa a cópia do cardápio publicada junto
-  // (menu.json, ver deploy/windows/publicar_cardapio.ps1) e o pedido vai só pelo WhatsApp.
+  // No GitHub a página lê primeiro a cópia publicada junto (menu.json, ver
+  // deploy/windows/publicar_cardapio.ps1), que diz onde fica o PC (api_url).
+  // Se o PC não responder, fica com a cópia e o pedido vai só pelo WhatsApp.
   var ON_PC = /\/cardapio\//.test(location.pathname);
-  var API = ON_PC ? '' : 'https://gomes-pc.cod-aldebaran.ts.net:8443';
+  var API = '';  // no GitHub vira o api_url da cópia
   var LOGO = ON_PC ? '/static/logo.png' : 'logo.png';
   var slugMatch = location.pathname.match(/\/cardapio\/([^\/]+)/);
   var slug = slugMatch ? slugMatch[1] : 'matriz';
@@ -482,28 +527,28 @@
       loading: 'Carregando cardápio…', see_order: 'Ver pedido', your_order: 'Seu pedido', close: 'Fechar', total: 'Total',
       item: 'item', items: 'itens', your_name: 'Seu nome', name_ph: 'Como te chamamos?', how: 'Como prefere?',
       phone_ph: '(84) 99999-9999',
-      delivery: '🛵 Entrega', pickup: '🏖️ Retirada', delivery_hint: 'Entregamos só aqui na Praia de Barra do Rio.',
+      delivery: '🛵 Entrega', pickup: '🏖️ Retirada', delivery_hint: 'Entregamos só aqui na Rua Exemplo, 100 - Centro.',
       where: 'Onde entregar?', optional: '(opcional)', where_ph: 'Ex.: barraca 3, casa azul perto da igreja',
       where_hint: 'Se não souber explicar, a gente te chama no WhatsApp pra combinar.', pay: 'Como vai pagar?',
       cash: 'Dinheiro', credit: 'Crédito', debit: 'Débito', pix_hint: 'A gente te manda a chave Pix no WhatsApp.',
       change: 'Troco para quanto?', change_ph: 'Ex.: 100', notes: 'Observações', notes_ph: 'Sem cebola, bem passado…',
-      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'O Recanto recebe na hora e seu WhatsApp abre com o pedido pronto pra enviar.',
+      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'Recebemos na hora e seu WhatsApp abre com o pedido pronto pra enviar.',
       confirm_wa: 'Confirmar no WhatsApp', open_wa: 'Abrir WhatsApp', new_order: 'Fazer outro pedido', choose: 'Escolha',
       remove_x: 'Tirar', add_x: 'Adicionar', choose_x: 'Escolher',
       err_name: 'Informe seu nome.', err_phone: 'Informe seu WhatsApp com DDD.', err_kind: 'Escolha entrega ou retirada.', err_pay: 'Escolha como vai pagar.',
       too_many: 'Muitos pedidos seguidos. Espera um pouquinho ou chama no WhatsApp.', cant_register: 'Não conseguimos registrar o pedido.',
       only_wa: 'Enviar só pelo WhatsApp', order_received: 'Pedido #{n} recebido!', one_tap: 'Falta só um toque!',
-      opening_wa: 'Abrindo o WhatsApp do Recanto com seu pedido… Se não abrir, toque no botão abaixo.', seeing: 'Já estamos vendo seu pedido!',
+      opening_wa: 'Abrindo o WhatsApp com seu pedido… Se não abrir, toque no botão abaixo.', seeing: 'Já estamos vendo seu pedido!',
       kicker: 'Bar & Restaurante', today_notice: 'Aviso de hoje', no_delivery_today: '🏖️ Hoje sem entrega — só retirada aqui no bar.',
       no_delivery_hint: 'Hoje não estamos fazendo entrega — só retirada aqui no bar.',
       paused_b: 'Pedidos pelo site pausados agora.', paused: 'Monte seu pedido normalmente e finalize pelo WhatsApp.',
       follow_ig: 'Siga no Instagram', half_title: 'Monte sua meio a meio', half_first: 'Primeira metade', half_second: 'Segunda metade',
-      half_hint: 'Vale o preço da metade mais cara', add: 'Adicionar',
-      f_delivery: 'Delivery', f_location: 'Localização', location: 'Praia de Barra do Rio – Centro', f_payment: 'Pagamento',
+      half_hint: 'Vale o preço da metade mais cara', add: 'Adicionar', search: 'Buscar no cardápio', search_ph: 'Buscar por nome ou ingrediente', search_close: 'Fechar', search_none: 'Nada encontrado com “{q}”.',
+      f_delivery: 'Delivery', f_location: 'Localização', f_payment: 'Pagamento',
       payment_val: 'dinheiro, cartão (débito/crédito) e Pix', f_orders: 'Pedidos', minors: 'Venda proibida para menores de 18 anos.',
       closed: 'Fechado no momento', closed_open: 'Fechado agora · abrimos {when} às {h}', today: 'hoje', tomorrow: 'amanhã',
       open_now: 'Aberto agora', open_until: 'Aberto agora · até {h}', closed_btn: 'Fechado agora', continue_wa: 'Continuar no WhatsApp',
-      via_wa: 'Seu pedido vai pelo WhatsApp do Recanto.', from_h: 'a partir das {h}', range: '{a} às {b}', and: ' e ', to: ' a ',
+      via_wa: 'Seu pedido vai pelo nosso WhatsApp.', from_h: 'a partir das {h}', range: '{a} às {b}', and: ' e ', to: ' a ',
       repeat_q: 'Pedir de novo?', repeat: 'Repetir', dismiss: 'Dispensar', and_more: ' e mais {n}', today_prices: '{v} com os preços de hoje',
       missing_one: '{n} item não está disponível hoje', missing_many: '{n} itens não estão disponíveis hoje',
       load_fail: 'Não conseguimos carregar o cardápio agora. Tente novamente em instantes.',
@@ -515,28 +560,28 @@
       loading: 'Loading menu…', see_order: 'View order', your_order: 'Your order', close: 'Close', total: 'Total',
       item: 'item', items: 'items', your_name: 'Your name', name_ph: 'Your first name', how: 'Delivery or pick-up?',
       phone_ph: 'With country code, e.g. +1 555 123 4567',
-      delivery: '🛵 Delivery', pickup: '🏖️ Pick-up', delivery_hint: 'We only deliver here on Barra do Rio beach.',
+      delivery: '🛵 Delivery', pickup: '🏖️ Pick-up', delivery_hint: 'We only deliver here on Centro beach.',
       where: 'Delivery address', optional: '(optional)', where_ph: 'E.g. blue house near the church',
       where_hint: "Hard to explain? We'll message you on WhatsApp to sort it out.", pay: 'How would you like to pay?',
       cash: 'Cash', credit: 'Credit', debit: 'Debit', pix_hint: "We'll send you our Pix key on WhatsApp.",
       change: 'Need change? For how much?', change_ph: 'E.g. 100', notes: 'Special requests', notes_ph: 'No onions, well done…',
-      send: 'Send order', sending: 'Sending…', send_hint: 'Recanto gets your order instantly, and WhatsApp opens with your message ready to send.',
+      send: 'Send order', sending: 'Sending…', send_hint: 'We get your order instantly, and WhatsApp opens with your message ready to send.',
       confirm_wa: 'Confirm on WhatsApp', open_wa: 'Open WhatsApp', new_order: 'Start a new order', choose: 'Choose one',
       remove_x: 'Remove', add_x: 'Add', choose_x: 'Choose',
       err_name: 'Please enter your name.', err_phone: 'Please enter your WhatsApp number with the country code (e.g. +1…).', err_kind: 'Please choose delivery or pick-up.', err_pay: 'Please choose a payment method.',
       too_many: 'Too many orders in a row. Please wait a moment or message us on WhatsApp.', cant_register: "Sorry, we couldn't place your order.",
       only_wa: 'Send via WhatsApp instead', order_received: 'Order #{n} received!', one_tap: 'Almost done!',
-      opening_wa: "Opening Recanto's WhatsApp with your order… If nothing happens, tap the button below.", seeing: "We've got your order!",
+      opening_wa: 'Opening WhatsApp with your order… If nothing happens, tap the button below.', seeing: "We've got your order!",
       kicker: 'Bar & Restaurant', today_notice: 'Today', no_delivery_today: '🏖️ No delivery today — pick-up at the bar only.',
       no_delivery_hint: 'No delivery today — pick-up at the bar only.',
       paused_b: 'Online ordering is paused right now.', paused: 'You can still build your order here and send it via WhatsApp.',
       follow_ig: 'Follow us on Instagram', half_title: 'Half & half pizza', half_first: 'First half', half_second: 'Second half',
-      half_hint: 'Charged at the price of the pricier half', add: 'Add',
-      f_delivery: 'Delivery', f_location: 'Location', location: 'Praia de Barra do Rio – Centro', f_payment: 'Payment',
+      half_hint: 'Charged at the price of the pricier half', add: 'Add', search: 'Search the menu', search_ph: 'Search by name or ingredient', search_close: 'Close', search_none: 'Nothing found for “{q}”.',
+      f_delivery: 'Delivery', f_location: 'Location', f_payment: 'Payment',
       payment_val: 'cash, debit/credit card and Pix', f_orders: 'Online orders', minors: 'No alcohol sold to anyone under 18.',
       closed: 'Closed right now', closed_open: 'Closed now · we open {when} at {h}', today: 'today', tomorrow: 'tomorrow',
       open_now: 'Open now', open_until: 'Open now · until {h}', closed_btn: 'Closed now', continue_wa: 'Continue on WhatsApp',
-      via_wa: "Your order will be sent through Recanto's WhatsApp.", from_h: 'from {h}', range: '{a}–{b}', and: ' & ', to: '–',
+      via_wa: 'Your order will be sent through our WhatsApp.', from_h: 'from {h}', range: '{a}–{b}', and: ' & ', to: '–',
       repeat_q: 'Order the same again?', repeat: 'Reorder', dismiss: 'Dismiss', and_more: ' + {n} more', today_prices: "{v} at today's prices",
       missing_one: "{n} item isn't available today", missing_many: "{n} items aren't available today",
       load_fail: "We couldn't load the menu right now. Please try again in a moment.",
@@ -548,28 +593,28 @@
       loading: 'Chargement de la carte…', see_order: 'Voir ma commande', your_order: 'Votre commande', close: 'Fermer', total: 'Total',
       item: 'article', items: 'articles', your_name: 'Votre prénom', name_ph: 'Votre prénom', how: 'Livraison ou à emporter ?',
       phone_ph: 'Avec l’indicatif, ex. +33 6 12 34 56 78',
-      delivery: '🛵 Livraison', pickup: '🏖️ À emporter', delivery_hint: 'Nous livrons uniquement sur la plage de Barra do Rio.',
+      delivery: '🛵 Livraison', pickup: '🏖️ À emporter', delivery_hint: 'Nous livrons uniquement sur la plage de Centro.',
       where: 'Adresse de livraison', optional: '(facultatif)', where_ph: 'Ex. : maison bleue près de l’église',
       where_hint: 'Difficile à expliquer ? On vous écrit sur WhatsApp pour s’organiser.', pay: 'Comment souhaitez-vous payer ?',
       cash: 'Espèces', credit: 'Crédit', debit: 'Débit', pix_hint: 'On vous envoie notre clé Pix sur WhatsApp.',
       change: 'Besoin de monnaie ? Sur quel montant ?', change_ph: 'Ex. : 100', notes: 'Remarques', notes_ph: 'Sans oignon, bien cuit…',
-      send: 'Envoyer la commande', sending: 'Envoi en cours…', send_hint: 'Le Recanto reçoit votre commande tout de suite, et WhatsApp s’ouvre avec le message prêt à envoyer.',
+      send: 'Envoyer la commande', sending: 'Envoi en cours…', send_hint: 'Nous recevons votre commande tout de suite, et WhatsApp s’ouvre avec le message prêt à envoyer.',
       confirm_wa: 'Confirmer sur WhatsApp', open_wa: 'Ouvrir WhatsApp', new_order: 'Nouvelle commande', choose: 'Faites votre choix',
       remove_x: 'Retirer', add_x: 'Ajouter', choose_x: 'Choisir',
       err_name: 'Indiquez votre prénom.', err_phone: 'Indiquez votre numéro WhatsApp avec l’indicatif du pays (ex. +33…).', err_kind: 'Choisissez livraison ou à emporter.', err_pay: 'Choisissez un moyen de paiement.',
       too_many: 'Trop de commandes d’affilée. Patientez un instant ou écrivez-nous sur WhatsApp.', cant_register: 'Désolé, impossible d’enregistrer la commande.',
       only_wa: 'Envoyer plutôt par WhatsApp', order_received: 'Commande n° {n} reçue !', one_tap: 'Plus qu’une étape !',
-      opening_wa: 'Ouverture du WhatsApp du Recanto avec votre commande… Si rien ne s’ouvre, touchez le bouton ci-dessous.', seeing: 'Votre commande est bien arrivée !',
+      opening_wa: 'Ouverture de WhatsApp avec votre commande… Si rien ne s’ouvre, touchez le bouton ci-dessous.', seeing: 'Votre commande est bien arrivée !',
       kicker: 'Bar & Restaurant', today_notice: 'Aujourd’hui', no_delivery_today: '🏖️ Pas de livraison aujourd’hui — uniquement à emporter au bar.',
       no_delivery_hint: 'Pas de livraison aujourd’hui — uniquement à emporter au bar.',
       paused_b: 'Les commandes en ligne sont suspendues pour le moment.', paused: 'Composez quand même votre commande ici et envoyez-la par WhatsApp.',
       follow_ig: 'Suivez-nous sur Instagram', half_title: 'Pizza moitié-moitié', half_first: 'Première moitié', half_second: 'Deuxième moitié',
-      half_hint: 'Au prix de la moitié la plus chère', add: 'Ajouter',
-      f_delivery: 'Livraison', f_location: 'Adresse', location: 'Praia de Barra do Rio – Centro', f_payment: 'Paiement',
+      half_hint: 'Au prix de la moitié la plus chère', add: 'Ajouter', search: 'Rechercher dans la carte', search_ph: 'Nom ou ingrédient', search_close: 'Fermer', search_none: 'Aucun résultat pour « {q} ».',
+      f_delivery: 'Livraison', f_location: 'Adresse', f_payment: 'Paiement',
       payment_val: 'espèces, carte bancaire et Pix', f_orders: 'Commandes en ligne', minors: 'Vente d’alcool interdite aux mineurs.',
       closed: 'Fermé pour le moment', closed_open: 'Fermé · ouverture {when} à {h}', today: 'aujourd’hui', tomorrow: 'demain',
       open_now: 'Ouvert', open_until: 'Ouvert · jusqu’à {h}', closed_btn: 'Fermé', continue_wa: 'Continuer sur WhatsApp',
-      via_wa: 'Votre commande sera envoyée par le WhatsApp du Recanto.', from_h: 'à partir de {h}', range: '{a}–{b}', and: ' et ', to: '–', colon: ' :',
+      via_wa: 'Votre commande sera envoyée par notre WhatsApp.', from_h: 'à partir de {h}', range: '{a}–{b}', and: ' et ', to: '–', colon: ' :',
       repeat_q: 'Commander la même chose ?', repeat: 'Recommander', dismiss: 'Ignorer', and_more: ' + {n} autres', today_prices: '{v} aux prix du jour',
       missing_one: '{n} article n’est pas disponible aujourd’hui', missing_many: '{n} articles ne sont pas disponibles aujourd’hui',
       load_fail: 'Impossible de charger la carte pour le moment. Réessayez dans un instant.',
@@ -581,28 +626,28 @@
       loading: 'Cargando la carta…', see_order: 'Ver pedido', your_order: 'Tu pedido', close: 'Cerrar', total: 'Total',
       item: 'producto', items: 'productos', your_name: 'Tu nombre', name_ph: 'Tu nombre', how: '¿Delivery o para retirar?',
       phone_ph: 'Con código de país, ej. +54 9 11 1234-5678',
-      delivery: '🛵 Delivery', pickup: '🏖️ Retiro en el bar', delivery_hint: 'Solo hacemos delivery acá en la playa de Barra do Rio.',
+      delivery: '🛵 Delivery', pickup: '🏖️ Retiro en el bar', delivery_hint: 'Solo hacemos delivery acá en la playa de Centro.',
       where: 'Dirección de entrega', optional: '(opcional)', where_ph: 'Ej.: casa azul cerca de la iglesia',
       where_hint: '¿Difícil de explicar? Te escribimos por WhatsApp para coordinar.', pay: '¿Cómo vas a pagar?',
       cash: 'Efectivo', credit: 'Crédito', debit: 'Débito', pix_hint: 'Te mandamos nuestra clave Pix por WhatsApp.',
       change: '¿Necesitas cambio? ¿De cuánto?', change_ph: 'Ej.: 100', notes: 'Observaciones', notes_ph: 'Sin cebolla, bien cocido…',
-      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'El Recanto recibe tu pedido al instante y se abre WhatsApp con el mensaje listo para enviar.',
+      send: 'Enviar pedido', sending: 'Enviando…', send_hint: 'Recibimos tu pedido al instante y se abre WhatsApp con el mensaje listo para enviar.',
       confirm_wa: 'Confirmar por WhatsApp', open_wa: 'Abrir WhatsApp', new_order: 'Hacer otro pedido', choose: 'Elige una opción',
       remove_x: 'Quitar', add_x: 'Agregar', choose_x: 'Elegir',
       err_name: 'Escribe tu nombre.', err_phone: 'Escribe tu WhatsApp con el código de país (ej. +54…).', err_kind: 'Elige delivery o retiro en el bar.', err_pay: 'Elige cómo vas a pagar.',
       too_many: 'Demasiados pedidos seguidos. Espera un momento o escríbenos por WhatsApp.', cant_register: 'Lo sentimos, no pudimos registrar el pedido.',
       only_wa: 'Enviar por WhatsApp', order_received: '¡Pedido #{n} recibido!', one_tap: '¡Ya casi está!',
-      opening_wa: 'Abriendo el WhatsApp del Recanto con tu pedido… Si no se abre, toca el botón de abajo.', seeing: '¡Ya recibimos tu pedido!',
+      opening_wa: 'Abriendo WhatsApp con tu pedido… Si no se abre, toca el botón de abajo.', seeing: '¡Ya recibimos tu pedido!',
       kicker: 'Bar & Restaurante', today_notice: 'Hoy', no_delivery_today: '🏖️ Hoy no hay delivery — solo retiro en el bar.',
       no_delivery_hint: 'Hoy no hay delivery — solo retiro en el bar.',
       paused_b: 'Los pedidos online están en pausa por ahora.', paused: 'Igual puedes armar tu pedido acá y enviarlo por WhatsApp.',
       follow_ig: 'Síguenos en Instagram', half_title: 'Pizza mitad y mitad', half_first: 'Primera mitad', half_second: 'Segunda mitad',
-      half_hint: 'Se cobra la mitad más cara', add: 'Agregar',
-      f_delivery: 'Delivery', f_location: 'Dónde estamos', location: 'Praia de Barra do Rio – Centro', f_payment: 'Formas de pago',
+      half_hint: 'Se cobra la mitad más cara', add: 'Agregar', search: 'Buscar en la carta', search_ph: 'Buscar por nombre o ingrediente', search_close: 'Cerrar', search_none: 'Nada encontrado para “{q}”.',
+      f_delivery: 'Delivery', f_location: 'Dónde estamos', f_payment: 'Formas de pago',
       payment_val: 'efectivo, tarjeta de débito/crédito y Pix', f_orders: 'Pedidos online', minors: 'Prohibida la venta de alcohol a menores de 18 años.',
       closed: 'Cerrado por ahora', closed_open: 'Cerrado · abrimos {when} a las {h}', today: 'hoy', tomorrow: 'mañana',
       open_now: 'Abierto', open_until: 'Abierto · hasta las {h}', closed_btn: 'Cerrado', continue_wa: 'Continuar por WhatsApp',
-      via_wa: 'Tu pedido se envía por el WhatsApp del Recanto.', from_h: 'desde las {h}', range: '{a} a {b}', and: ' y ', to: ' a ',
+      via_wa: 'Tu pedido se envía por nuestro WhatsApp.', from_h: 'desde las {h}', range: '{a} a {b}', and: ' y ', to: ' a ',
       repeat_q: '¿Pedir lo mismo de nuevo?', repeat: 'Repetir', dismiss: 'Descartar', and_more: ' y {n} más', today_prices: '{v} con los precios de hoy',
       missing_one: '{n} producto no está disponible hoy', missing_many: '{n} productos no están disponibles hoy',
       load_fail: 'No pudimos cargar la carta. Inténtalo de nuevo en un momento.',
@@ -709,8 +754,11 @@
   }
 
   // Conveniência: lembra nome/telefone neste aparelho pro próximo pedido
-  function remember(k, v) { try { localStorage.setItem('recanto_' + k, v); } catch (e) {} }
-  function recall(k) { try { return localStorage.getItem('recanto_' + k) || ''; } catch (e) { return ''; } }
+  // (lê também a chave antiga "exemplo_", de antes do nome ser genérico)
+  function remember(k, v) { try { localStorage.setItem('cardapio_' + k, v); } catch (e) {} }
+  function recall(k) {
+    try { return localStorage.getItem('cardapio_' + k) || localStorage.getItem('exemplo_' + k) || ''; } catch (e) { return ''; }
+  }
 
   // ── Carrinho ────────────────────────────────────────────────────────
   function changeQty(key, delta) {
@@ -1014,8 +1062,7 @@
     return 2;
   }
 
-  var INSTAGRAM = 'recanto.dabarra';
-  var INSTAGRAM_URL = 'https://www.instagram.com/' + INSTAGRAM + '/';
+  function instagramUrl(handle) { return 'https://www.instagram.com/' + encodeURIComponent(handle) + '/'; }
   var IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
     '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/>' +
     '<circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>';
@@ -1042,6 +1089,94 @@
     document.getElementById('f-where').hidden = true;
   }
 
+  // Nome do bar no topo. Com logo: primeira palavra, logo, resto do nome
+  // ("Bar Exemplo [logo] Exemplo"); sem logo: o nome inteiro.
+  function brandHtml(data) {
+    var name = String(data.establishment_name || '').trim();
+    var words = name.split(/\s+/);
+    if (!data.logo) return '<h1 class="brand"><span class="w">' + esc(name) + '</span></h1>';
+    var img = '<img src="' + LOGO + '" alt="' + esc(name) + '">';
+    if (words.length < 2) return '<h1 class="brand"><span class="w">' + esc(name) + '</span>' + img + '</h1>';
+    var rest = words.slice(1).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+    return '<h1 class="brand"><span class="w">' + esc(words[0]) + '</span>' + img + '<span class="w">' + esc(rest) + '</span></h1>';
+  }
+
+  // ── Busca rápida ───────────────────────────────────────────────────
+  // Filtra os itens pelo nome ou pela descrição (ingredientes), sem acento e
+  // sem diferença de maiúscula. Só esconde linhas: carrinho, meio a meio e
+  // pedido seguem iguais; fechar a busca devolve as abas e tudo aparece de novo.
+  var SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+    '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
+  var GLOBE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.4 5.3 3.4 8.5s-1 6.1-3.4 8.5c-2.4-2.4-3.4-5.3-3.4-8.5s1-6.1 3.4-8.5z"/></svg>';
+  function plain(text) {
+    return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function setupSearch(sections) {
+    var nav = document.getElementById('tabs');
+    var box = document.getElementById('search-box');
+    var input = document.getElementById('search-input');
+    var empty = document.getElementById('search-empty');
+    // Texto de cada linha do cardápio (nome do cadastro + nome mostrado + descrição)
+    var rows = [];
+    sections.forEach(function (sec) {
+      Array.prototype.forEach.call(sec.children, function (el) {
+        if (!el.classList.contains('row')) return;
+        var key = el.id.replace(/^row-/, '');
+        var reg = registry[key] || {};
+        var d = el.querySelector('.desc');
+        rows.push({ el: el, sec: sec, text: plain([reg.name, reg.label, d ? d.textContent : ''].join(' ')) });
+      });
+    });
+    function apply() {
+      var words = plain(input.value).split(/\s+/).filter(Boolean);
+      var shown = 0;
+      rows.forEach(function (r) {
+        var ok = words.every(function (w) { return r.text.indexOf(w) >= 0; });
+        r.el.classList.toggle('search-hide', !ok);
+        var v = r.el.nextElementSibling;
+        if (v && v.classList.contains('variants')) v.classList.toggle('search-hide', !ok);
+        if (ok) shown++;
+      });
+      sections.forEach(function (sec) {
+        var any = rows.some(function (r) { return r.sec === sec && !r.el.classList.contains('search-hide'); });
+        sec.classList.toggle('search-hide', !any);
+        // Subtítulo (ex.: tamanho da cerveja) some quando nenhum item dele aparece
+        Array.prototype.forEach.call(sec.querySelectorAll(':scope > .sub'), function (sub) {
+          var el = sub.nextElementSibling, has = false;
+          while (el && !el.classList.contains('sub')) {
+            if (el.classList.contains('row') && !el.classList.contains('search-hide')) { has = true; break; }
+            el = el.nextElementSibling;
+          }
+          sub.classList.toggle('search-hide', !has);
+        });
+      });
+      empty.hidden = !(words.length && !shown);
+      if (!empty.hidden) empty.textContent = t('search_none', { q: input.value.trim() });
+    }
+    function open() {
+      nav.classList.add('searching');
+      box.hidden = false;
+      input.focus();
+      // começa a lista logo abaixo da barra, pra ver os resultados
+      var top = document.querySelector('main').getBoundingClientRect().top + window.pageYOffset - nav.offsetHeight;
+      if (window.pageYOffset > top) window.scrollTo(0, top);
+    }
+    function close() {
+      input.value = '';
+      apply();
+      box.hidden = true;
+      nav.classList.remove('searching');
+    }
+    document.getElementById('search-btn').addEventListener('click', open);
+    document.getElementById('search-close').addEventListener('click', close);
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') input.blur();          // fecha o teclado e deixa os resultados
+      if (e.key === 'Escape') close();
+    });
+  }
+
   function render(data) {
     // Ordenação estável: dentro do mesmo grupo mantém a ordem do cadastro.
     // Feita ANTES de tudo porque os índices (ci) viram chave de carrinho/meio a meio.
@@ -1054,11 +1189,11 @@
     var html = '';
 
     html += '<header class="hero"><span class="moon"></span><span class="sun"></span>';
-    html += '<div class="lang-pick"><button type="button" class="lang-btn" data-lang-toggle aria-label="Idioma / Language">🌐 ' +
+    html += '<div class="lang-pick"><button type="button" class="lang-btn" data-lang-toggle aria-label="Idioma / Language">' + GLOBE_ICON +
       LANG.toUpperCase() + '</button><div class="lang-menu" id="lang-menu" hidden>' + LANGS.map(function (l) {
         return '<button type="button" data-lang="' + l[0] + '"' + (l[0] === LANG ? ' class="on"' : '') + '>' + l[1] + ' ' + l[2] + '</button>';
       }).join('') + '</div></div>';
-    html += '<h1 class="brand"><span class="w">Recanto</span><img src="' + LOGO + '" alt="Recanto da Barra"><span class="w">Da Barra</span></h1>';
+    html += brandHtml(data);
     html += '<p class="kicker">' + esc(t('kicker')) + '</p>';
 
     html += '<p class="open-status" id="open-status" hidden></p>';
@@ -1069,18 +1204,27 @@
       html += '</div>';
     }
     if (data.orders_paused) html += '<p class="paused-note"><b>' + esc(t('paused_b')) + '</b> ' + esc(t('paused')) + '</p>';
-    html += '<p class="social"><a class="ig" href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener">' +
-      '<span class="ig-badge">' + IG_ICON + '</span>' +
-      '<span><small>' + esc(t('follow_ig')) + '</small>@' + INSTAGRAM + '</span></a></p>';
+    if (data.instagram) {
+      html += '<p class="social"><a class="ig" href="' + instagramUrl(data.instagram) + '" target="_blank" rel="noopener">' +
+        '<span class="ig-badge">' + IG_ICON + '</span>' +
+        '<span><small>' + esc(t('follow_ig')) + '</small>@' + esc(data.instagram) + '</span></a></p>';
+    }
     html += '<div id="repeat"></div>';
     html += '<svg class="squiggle" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">' +
       '<path d="M0 7 C 40 3, 80 10, 130 6 S 230 3, 280 7 S 360 9, 400 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
     html += '</header>';
 
-    html += '<nav class="tabs"><div class="tabs-scroll" id="tabs-scroll">';
+    html += '<nav class="tabs" id="tabs"><div class="tabs-bar">';
+    html += '<button type="button" class="search-btn" id="search-btn" aria-label="' + esc(t('search')) + '">' + SEARCH_ICON + '</button>';
+    html += '<div class="tabs-wrap" id="tabs-wrap"><div class="tabs-scroll" id="tabs-scroll">';
     data.categories.forEach(function (cat, ci) {
       html += '<button class="tab" data-target="cat-' + ci + '">' + esc(trName(cat)) + '</button>';
     });
+    html += '</div></div>';
+    html += '<div class="search-box" id="search-box" hidden><label class="search-field">' + SEARCH_ICON +
+      '<input type="search" id="search-input" enterkeyhint="search" autocomplete="off" placeholder="' + esc(t('search_ph')) +
+      '" aria-label="' + esc(t('search')) + '"></label>' +
+      '<button type="button" class="search-close" id="search-close">' + esc(t('search_close')) + '</button></div>';
     html += '</div></nav>';
 
     html += '<main>';
@@ -1149,6 +1293,7 @@
       }
       html += '</section>';
     });
+    html += '<p class="search-empty" id="search-empty" hidden></p>';
     html += '</main>';
 
     html += '<footer class="foot">';
@@ -1159,8 +1304,8 @@
       '<path d="M0 92 C 90 74, 190 84, 280 94 S 370 98, 400 88 V110 H0z" fill="var(--dune3)"/></svg>';
     html += '<div class="info">';
     if (data.whatsapp) html += '<b>' + esc(t('f_delivery')) + (t('colon') || ':') + '</b> ' + esc(formatPhone(data.whatsapp)) + '<br>';
-    html += '<b>Instagram:</b> <a href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener">@' + INSTAGRAM + '</a><br>';
-    html += '<b>' + esc(t('f_location')) + (t('colon') || ':') + '</b> ' + esc(t('location')) + '<br>';
+    if (data.instagram) html += '<b>Instagram:</b> <a href="' + instagramUrl(data.instagram) + '" target="_blank" rel="noopener">@' + esc(data.instagram) + '</a><br>';
+    if (data.address) html += '<b>' + esc(t('f_location')) + (t('colon') || ':') + '</b> ' + esc(data.address) + '<br>';
     html += '<b>' + esc(t('f_payment')) + (t('colon') || ':') + '</b> ' + esc(t('payment_val'));
     if (hasHours()) html += '<br><b>' + esc(t('f_orders')) + (t('colon') || ':') + '</b> ' + esc(hoursSummary());
     html += '<hr><small>' + esc(t('minors')) + '</small>';
@@ -1193,6 +1338,18 @@
       sections.forEach(function (s) { observer.observe(s); });
     }
     activate(0);
+
+    // Fade na direita só quando ainda tem categoria escondida pra rolar
+    var tabsWrap = document.getElementById('tabs-wrap');
+    function updateTabsFade() {
+      tabsWrap.classList.toggle('more', tabsScroll.scrollLeft + tabsScroll.clientWidth < tabsScroll.scrollWidth - 4);
+      tabsWrap.classList.toggle('less', tabsScroll.scrollLeft > 4);
+    }
+    tabsScroll.addEventListener('scroll', updateTabsFade, { passive: true });
+    window.addEventListener('resize', updateTabsFade);
+    updateTabsFade();
+
+    setupSearch(sections);
     renderCartBar();
     updateOpenState();
     // página aberta muda sozinha na hora de abrir/fechar (um timer só, mesmo trocando de idioma)
@@ -1519,11 +1676,12 @@
       });
   }
 
-  fetchJson(API + '/api/cardapio/' + encodeURIComponent(slug), 7000)
-    .catch(function (err) {
-      if (ON_PC) throw err;
-      return fetchJson('menu.json?v=' + Date.now(), 8000).then(function (d) { LIVE = false; return d; });
-    })
+  var live = function (base) { return fetchJson(base + '/api/cardapio/' + encodeURIComponent(slug), 7000); };
+  (ON_PC ? live('') : fetchJson('menu.json?v=' + Date.now(), 8000).then(function (copy) {
+    var offline = function () { LIVE = false; return copy; };
+    if (!copy.api_url) return offline();
+    return live(copy.api_url).then(function (d) { API = copy.api_url; return d; }, offline);
+  }))
     .then(function (data) {
       // Casa pausou os pedidos pelo site: mesmo caminho do PC fora do ar (WhatsApp)
       if (data.orders_paused) LIVE = false;
