@@ -340,6 +340,15 @@
   .sheet .name{font-size:.94rem;}
   .sheet .price{font-size:.92rem;}
   .sheet-total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px;}
+  .sheet-fee{display:flex;justify-content:space-between;margin-top:12px;font-size:.92rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .sheet-fee[hidden]{display:none;}
+  .table-note{max-width:440px;margin:14px auto 0;padding:11px 14px;border-radius:14px;background:rgba(156,74,26,.1);border:1px solid rgba(156,74,26,.25);font-size:.88rem;line-height:1.45;}
+  .track{display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:440px;margin:10px auto 0;padding:11px 14px;border-radius:14px;border:1px solid rgba(156,74,26,.25);background:var(--paper);font-size:.9rem;text-align:left;}
+  .track span{color:var(--muted);text-align:right;}
+  .track.ready{border-color:var(--whats);}
+  .track.ready span{font-weight:700;color:inherit;}
+  .track.rejected span,.track.cancelled span{color:#b42318;}
+  .send[hidden]{display:none;}
   .sheet-total span{font-weight:600;}
   .sheet-total b{font-size:1.35rem;font-weight:800;color:var(--wine);font-variant-numeric:tabular-nums;}
 
@@ -418,6 +427,7 @@
         <button class="close" data-close data-i18n-aria="close" aria-label="Fechar">×</button>
       </div>
       <div id="sheet-items"></div>
+      <div class="sheet-fee" id="sheet-fee" hidden><span data-i18n="delivery_fee">Taxa de entrega</span><span id="sheet-fee-value"></span></div>
       <div class="sheet-total"><span data-i18n="total">Total</span><b id="sheet-total">R$ 0,00</b></div>
 
       <div class="field" id="f-name">
@@ -469,6 +479,7 @@
       <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></div>
       <h4 id="done-title">Pedido recebido!</h4>
       <p id="done-text">Abrindo o WhatsApp com seu pedido…</p>
+      <div id="done-tracking"></div>
       <a class="send whats" id="done-whats" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.900 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.3-6.2-3.5-8.4z"/></svg>
         <span data-i18n="confirm_wa">Confirmar no WhatsApp</span>
@@ -502,6 +513,9 @@
   var slug = slugMatch ? slugMatch[1] : 'matriz';
   var LIVE = true;  // false = PC fora do ar (cardápio da cópia, pedido só no WhatsApp)
   var app = document.getElementById('app');
+  // QR Code da mesa (?mesa=5): o pedido vai pra comanda dela, sem telefone nem entrega
+  var tableMatch = location.search.match(/[?&]mesa=(\d{1,4})(?:&|$)/);
+  var TABLE = tableMatch ? parseInt(tableMatch[1], 10) : null;
   // registry: key -> {name, label, price, category, line}
   //   name  = como vai pro WhatsApp / pro Barrio ("Pizza Calabresa")
   //   label = como aparece na tela ("Calabresa")
@@ -524,6 +538,7 @@
   var LANG_NAME_PT = { en: 'Inglês', fr: 'Francês', es: 'Espanhol' };
   var I18N = {
     pt: {
+      delivery_fee: "Taxa de entrega", at_table: "Você está na mesa {n}", table_hint: "Seu pedido vai direto pra comanda da mesa.", table_done: "A casa já recebeu. Acompanhe aqui.", table_off: "Pedidos pelo celular fora do ar agora. Chame alguém da casa.", st_title: "Pedido #{n}", st_pending: "Aguardando a casa confirmar", st_accepted: "Confirmado", st_preparing: "Em preparo", st_ready: "Pronto", st_done: "Finalizado", st_rejected: "Não foi aceito. Fale com a gente.", st_cancelled: "Cancelado. Fale com a gente.",
       loading: 'Carregando cardápio…', see_order: 'Ver pedido', your_order: 'Seu pedido', close: 'Fechar', total: 'Total',
       item: 'item', items: 'itens', your_name: 'Seu nome', name_ph: 'Como te chamamos?', how: 'Como prefere?',
       phone_ph: '(84) 99999-9999',
@@ -557,6 +572,7 @@
       day_long: { seg: 'segunda', ter: 'terça', qua: 'quarta', qui: 'quinta', sex: 'sexta', sab: 'sábado', dom: 'domingo' }
     },
     en: {
+      delivery_fee: "Delivery fee", at_table: "You're at table {n}", table_hint: "Your order goes straight to your table's tab.", table_done: "We've got it. Follow it here.", table_off: "Phone ordering is unavailable right now. Please call our staff.", st_title: "Order #{n}", st_pending: "Waiting for confirmation", st_accepted: "Confirmed", st_preparing: "Being prepared", st_ready: "Ready", st_done: "Completed", st_rejected: "Not accepted. Please talk to us.", st_cancelled: "Cancelled. Please talk to us.",
       loading: 'Loading menu…', see_order: 'View order', your_order: 'Your order', close: 'Close', total: 'Total',
       item: 'item', items: 'items', your_name: 'Your name', name_ph: 'Your first name', how: 'Delivery or pick-up?',
       phone_ph: 'With country code, e.g. +1 555 123 4567',
@@ -590,6 +606,7 @@
       day_long: { seg: 'on Monday', ter: 'on Tuesday', qua: 'on Wednesday', qui: 'on Thursday', sex: 'on Friday', sab: 'on Saturday', dom: 'on Sunday' }
     },
     fr: {
+      delivery_fee: "Frais de livraison", at_table: "Vous êtes à la table {n}", table_hint: "Votre commande est ajoutée à l’addition de la table.", table_done: "Nous l’avons reçue. Suivez-la ici.", table_off: "La commande par téléphone est indisponible. Appelez notre équipe.", st_title: "Commande n° {n}", st_pending: "En attente de confirmation", st_accepted: "Confirmée", st_preparing: "En préparation", st_ready: "Prête", st_done: "Terminée", st_rejected: "Non acceptée. Parlez-nous.", st_cancelled: "Annulée. Parlez-nous.",
       loading: 'Chargement de la carte…', see_order: 'Voir ma commande', your_order: 'Votre commande', close: 'Fermer', total: 'Total',
       item: 'article', items: 'articles', your_name: 'Votre prénom', name_ph: 'Votre prénom', how: 'Livraison ou à emporter ?',
       phone_ph: 'Avec l’indicatif, ex. +33 6 12 34 56 78',
@@ -623,6 +640,7 @@
       day_long: { seg: 'lundi', ter: 'mardi', qua: 'mercredi', qui: 'jeudi', sex: 'vendredi', sab: 'samedi', dom: 'dimanche' }
     },
     es: {
+      delivery_fee: "Costo de envío", at_table: "Estás en la mesa {n}", table_hint: "Tu pedido va directo a la cuenta de la mesa.", table_done: "Ya lo recibimos. Síguelo aquí.", table_off: "Los pedidos por celular no están disponibles ahora. Llama a nuestro equipo.", st_title: "Pedido #{n}", st_pending: "Esperando confirmación", st_accepted: "Confirmado", st_preparing: "En preparación", st_ready: "Listo", st_done: "Finalizado", st_rejected: "No fue aceptado. Habla con nosotros.", st_cancelled: "Cancelado. Habla con nosotros.",
       loading: 'Cargando la carta…', see_order: 'Ver pedido', your_order: 'Tu pedido', close: 'Cerrar', total: 'Total',
       item: 'producto', items: 'productos', your_name: 'Tu nombre', name_ph: 'Tu nombre', how: '¿Delivery o para retirar?',
       phone_ph: 'Con código de país, ej. +54 9 11 1234-5678',
@@ -761,9 +779,10 @@
   }
 
   // ── Carrinho ────────────────────────────────────────────────────────
+  var MAX_QTY = 30;
   function changeQty(key, delta) {
     if (!registry[key]) return;
-    var next = Math.max(0, (cart[key] || 0) + delta);
+    var next = Math.min(MAX_QTY, Math.max(0, (cart[key] || 0) + delta));  // o servidor recusa mais que isso
     if (next === 0) {
       delete cart[key];
       order = order.filter(function (k) { return k !== key; });
@@ -793,6 +812,15 @@
     var count = 0, total = 0;
     order.forEach(function (k) { count += cart[k]; total += cart[k] * registry[k].price; });
     return { count: count, total: total };
+  }
+
+  // Taxa de entrega: só na entrega. O servidor calcula de novo; aqui é só pra mostrar.
+  function deliveryFee() { return fulfillment === 'delivery' && !TABLE && DATA && DATA.delivery_fee > 0 ? DATA.delivery_fee : 0; }
+  function renderTotal() {
+    var fee = deliveryFee();
+    document.getElementById('sheet-fee').hidden = !fee;
+    document.getElementById('sheet-fee-value').textContent = money(fee);
+    document.getElementById('sheet-total').textContent = money(totals().total + fee);
   }
 
   function renderCartBar() {
@@ -859,7 +887,7 @@
         stepperHtml(k, registry[k].label) + '</div>';
     });
     document.getElementById('sheet-items').innerHTML = h;
-    document.getElementById('sheet-total').textContent = money(totals().total);
+    renderTotal();
   }
 
   // Complemento obrigatório (ex.: Churrasco → carne/frango/…): cada opção vira
@@ -937,7 +965,9 @@
       });
       lines.push('');
     });
-    lines.push('*Total: ' + money(totals().total) + '*');
+    var fee = kind === 'delivery' ? deliveryFee() : 0;
+    if (fee) lines.push('Taxa de entrega: ' + money(fee), '');
+    lines.push('*Total: ' + money(totals().total + fee) + '*');
     var obs = document.getElementById('obs').value.trim();
     if (obs) lines.push('', '*Observações:* ' + obs);
     return lines.join('\n');
@@ -961,24 +991,30 @@
     var name = document.getElementById('c-name').value.replace(/\s+/g, ' ').trim();
     var ph = phoneValue(document.getElementById('c-phone').value);
     var phone = ph.value;
-    var badName = name.length < 2, badPhone = !ph.ok, badKind = !fulfillment, badPay = !payment;
+    var badName = name.length < 2, badPhone = !TABLE && !ph.ok, badKind = !TABLE && !fulfillment, badPay = !TABLE && !payment;
     setInvalid('f-name', badName); setInvalid('f-phone', badPhone); setInvalid('f-kind', badKind); setInvalid('f-pay', badPay);
     if (badName || badPhone || badKind || badPay) {
       showError(badName ? t('err_name') : badPhone ? t('err_phone') : badKind ? t('err_kind') : t('err_pay'));
       return;
     }
     showError(null);
-    remember('name', name); remember('phone', phone);
-    remember('where', document.getElementById('c-where').value.trim());
+    remember('name', name);
+    if (!TABLE) { remember('phone', phone); remember('where', document.getElementById('c-where').value.trim()); }
 
     // PC fora do ar: não tem como registrar no Barrio — segue só pelo WhatsApp
     // (síncrono, dentro do toque, então o navegador não bloqueia a nova aba)
-    if (!LIVE) { done(null, name); return; }
+    if (!LIVE) { if (TABLE) showError(t('table_off')); else done(null, name); return; }
 
     var btn = document.getElementById('send-btn');
     sending = true; btn.disabled = true; btn.textContent = t('sending');
 
-    var body = {
+    var items = order.map(function (k) {
+      var l = registry[k].line;
+      return { menu_item_id: l.menu_item_id, quantity: cart[k], complemento: l.complemento || null, half_with: l.half_with || null };
+    });
+    var body = TABLE ? {
+      customer_name: name, notes: document.getElementById('obs').value.trim() || null, items: items
+    } : {
       customer_name: name,
       customer_phone: phone,
       fulfillment: fulfillment,
@@ -986,13 +1022,13 @@
       delivery_location: fulfillment === 'delivery' ? (document.getElementById('c-where').value.trim() || null) : null,
       payment_method: payment,
       change_for: payment === 'cash' ? changeFor() : null,
-      items: order.map(function (k) {
-        var l = registry[k].line;
-        return { menu_item_id: l.menu_item_id, quantity: cart[k], complemento: l.complemento || null, half_with: l.half_with || null };
-      })
+      items: items
     };
 
-    fetch(API + '/api/cardapio/' + encodeURIComponent(slug) + '/pedidos', {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    fetch(API + '/api/cardapio/' + encodeURIComponent(slug) + (TABLE ? '/mesas/' + TABLE : '') + '/pedidos', {
+      signal: ctrl ? ctrl.signal : undefined,
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     })
       .then(function (r) {
@@ -1004,15 +1040,19 @@
           var msg = typeof d === 'string' ? d
             : res.status === 429 ? t('too_many')
             : t('cant_register');
-          throw new Error(msg);
+          var refused = new Error(msg);
+          refused.forClient = true;
+          throw refused;
         }
+        trackOrder(res.body);
         done(res.body.number, name);
       })
       .catch(function (err) {
         // Sem conexão / erro do servidor: o WhatsApp continua funcionando sozinho
-        showError((err && err.message ? err.message : t('cant_register')) + ' ');
+        // Erro do navegador ("Failed to fetch") vem em inglês: só mostra o que é nosso
+        showError((err && err.forClient ? err.message : t('cant_register')) + ' ');
         var el = document.getElementById('form-error');
-        if (DATA.whatsapp) {
+        if (DATA.whatsapp && !TABLE) {
           var a = document.createElement('a');
           a.href = whatsUrl(buildWhatsAppMessage(null, name, fulfillment));
           a.target = '_blank'; a.rel = 'noopener';
@@ -1022,15 +1062,16 @@
         }
       })
       .then(function () {
+        clearTimeout(timer);
         sending = false; btn.disabled = false; btn.textContent = t('send');
       });
   }
 
   function done(number, name) {
-    var url = DATA.whatsapp ? whatsUrl(buildWhatsAppMessage(number, name, fulfillment)) : null;
+    var url = DATA.whatsapp && !TABLE ? whatsUrl(buildWhatsAppMessage(number, name, fulfillment)) : null;
     document.getElementById('done-title').textContent =
       number ? t('order_received', { n: number }) : t('one_tap');
-    document.getElementById('done-text').textContent = url ? t('opening_wa') : t('seeing');
+    document.getElementById('done-text').textContent = url ? t('opening_wa') : TABLE ? t('table_done') : t('seeing');
     document.getElementById('done-whats').querySelector('[data-i18n]').textContent = t('open_wa');
     var wa = document.getElementById('done-whats');
     if (url) { wa.href = url; wa.hidden = false; } else { wa.hidden = true; }
@@ -1074,6 +1115,11 @@
   }
   function noticeText(data) { return noticeActive(data) && data.notice ? data.notice : ''; }
   function deliveryAvailable(data) { return data.delivery_available !== false || !noticeActive(data); }
+  // Na mesa: só nome e observação
+  function applyTable() {
+    ['f-phone', 'f-kind', 'f-where', 'f-pay'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    document.querySelector('.send-hint').hidden = true;
+  }
   // Sem entrega hoje: tira o botão "Entrega" e já deixa "Retirada" marcada
   function applyDeliveryOff() {
     var btn = document.querySelector('[data-kind="delivery"]');
@@ -1209,6 +1255,8 @@
         '<span class="ig-badge">' + IG_ICON + '</span>' +
         '<span><small>' + esc(t('follow_ig')) + '</small>@' + esc(data.instagram) + '</span></a></p>';
     }
+    if (TABLE) html += '<p class="table-note"><b>' + esc(t('at_table', { n: TABLE })) + '</b> ' + esc(t('table_hint')) + '</p>';
+    html += '<div id="tracking" role="status"></div>';
     html += '<div id="repeat"></div>';
     html += '<svg class="squiggle" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">' +
       '<path d="M0 7 C 40 3, 80 10, 130 6 S 230 3, 280 7 S 360 9, 400 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
@@ -1351,6 +1399,7 @@
 
     setupSearch(sections);
     renderCartBar();
+    renderTracking();
     updateOpenState();
     // página aberta muda sozinha na hora de abrir/fechar (um timer só, mesmo trocando de idioma)
     if (!openTimer) openTimer = setInterval(updateOpenState, 60000);
@@ -1457,7 +1506,7 @@
       var btn = document.getElementById('send-btn');
       btn.disabled = !r;
       if (!r) btn.textContent = t('closed_btn');
-      else btn.textContent = LIVE ? t('send') : t('continue_wa');
+      else btn.textContent = LIVE || TABLE ? t('send') : t('continue_wa');
     }
   }
 
@@ -1497,6 +1546,52 @@
     }
     return key;
   }
+
+  // ── Acompanhar o pedido ───────────────────────────────────────────
+  // Guarda os pedidos de hoje NESTE aparelho (o id é aleatório e serve de senha) e
+  // pergunta ao servidor em que ponto estão, enquanto a página estiver à vista.
+  var FINAL = { rejected: 1, cancelled: 1, done: 1 };
+  var trackTimer = null;
+  function tracked() {
+    var list;
+    try { list = JSON.parse(recall('tracking') || '[]'); } catch (e) { list = []; }
+    return (Array.isArray(list) ? list : []).filter(function (o) { return o && o.id && Date.now() - o.at < 6 * 36e5; });
+  }
+  function trackOrder(created) {
+    if (!created || !created.id) return;
+    remember('tracking', JSON.stringify([{ id: created.id, number: created.number, at: Date.now(), stage: 'pending' }].concat(tracked()).slice(0, 5)));
+    renderTracking(); pollTracking();
+  }
+  function renderTracking() {
+    var html = tracked().map(function (o) {
+      return '<div class="track ' + esc(o.stage) + '"><b>' + esc(t('st_title', { n: o.number })) + '</b><span>' + esc(t('st_' + o.stage)) + '</span></div>';
+    }).join('');
+    ['tracking', 'done-tracking'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    });
+  }
+  function pollTracking() {
+    clearTimeout(trackTimer);
+    var waiting = tracked().filter(function (o) { return !FINAL[o.stage]; });
+    if (!waiting.length || !LIVE) return;
+    trackTimer = setTimeout(pollTracking, 20000);
+    if (document.hidden) return;
+    waiting.forEach(function (o) {
+      fetch(API + '/api/cardapio/' + encodeURIComponent(slug) + '/pedidos/' + encodeURIComponent(o.id))
+        .then(function (r) { return r.ok ? r.json() : r.status === 404 ? null : Promise.reject(); })
+        .then(function (d) {
+          // null = o servidor não mostra mais (passou de um dia)
+          remember('tracking', JSON.stringify(tracked().filter(function (x) { return x.id !== o.id || d; }).map(function (x) {
+            if (x.id === o.id && I18N.pt['st_' + d.stage]) x.stage = d.stage;
+            return x;
+          })));
+          renderTracking();
+        })
+        .catch(function () { /* sem conexão: tenta na próxima volta */ });
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && DATA) pollTracking(); });
 
   // ── Pedir de novo ─────────────────────────────────────────────────
   // Guarda o último pedido NESTE aparelho (como nome e telefone), pelo id do
@@ -1643,6 +1738,7 @@
       document.getElementById('kind-hint').hidden = fulfillment !== 'delivery' && !deliveryOff;
       document.getElementById('f-where').hidden = fulfillment !== 'delivery';
       setInvalid('f-kind', false);
+      renderTotal();
       return;
     }
 
@@ -1689,6 +1785,8 @@
       if (!LIVE) applyOfflineTexts();
       render(data);
       if (!deliveryAvailable(data)) applyDeliveryOff();
+      if (TABLE) applyTable();
+      pollTracking();
       offerRepeat();
     })
     .catch(function () {
